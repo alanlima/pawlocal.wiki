@@ -41,7 +41,7 @@ Runtime secret **values** remain outside Terraform state, deployment environment
 
 ![Incident and agent lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
-[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/stage5-monitoring-agent-lifecycle.svg)
 
 1. **Observe/alert:** direct OTLP and Faro correlate the journey; external probes detect low-traffic outages. Grafana sends signed `firing`/`resolved` events.
 2. **Receive/dispatch:** Lambda verifies raw-body HMAC/timestamp, schema/size and environment/service/alert allow-lists. It dispatches only `incident-responder.yml` on trusted `main` in `alanlima/pawlocal`. Return **204 only after GitHub accepts dispatch**. Failure or uncertainty returns non-2xx so Grafana can retry; demonstrate actual retry behaviour.

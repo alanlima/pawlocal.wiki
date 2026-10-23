@@ -24,7 +24,7 @@ Use separate `pawlocal-development` / `pawlocal-production` Faro apps with exact
 
 ![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
-[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/README.md)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/stage5-monitoring-cloud-agent.svg) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/README.md)
 
 - FastAPI exports batched asynchronous OTLP/HTTP directly to Grafana Cloud with a private server-side ingestion credential.
 - React uses Grafana Faro's hosted frontend collector and public application key. No private Grafana ingestion token goes into browser code.

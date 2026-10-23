@@ -29,7 +29,7 @@ P8 can run alongside development responder work after G1. P5/P6 use mocks and fi
 
 ![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
-[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/stage5-monitoring-implementation-sequence.svg)
 
 ```mermaid
 flowchart TD
