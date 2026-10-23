@@ -1,8 +1,8 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/plans/monitoring-implementation.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/plans/monitoring-implementation.md). Live acceptance remains tracked in #59 and #42.
 
 # Monitoring integration — implementation plan
 
-**Status: owner-authorized documentation and non-live implementation; no provisioning or production activation implied.** Baselines [#59](https://github.com/alanlima/pawlocal/issues/59) and [#42](https://github.com/alanlima/pawlocal/issues/42). The ten linked packages below are the delivery sequence. Read [hosted observability](Hosted-observability), [incident responder](Incident-responder) and [DEC-011](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
+**Status: owner-authorized documentation and non-live implementation; no provisioning or production activation implied.** Baselines [#59](https://github.com/alanlima/pawlocal/issues/59) and [#42](https://github.com/alanlima/pawlocal/issues/42). The ten linked packages below are the delivery sequence. Read [hosted observability](Hosted-observability), [incident responder](Incident-responder) and [DEC-011](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
 
 ## Baseline and activation gates
 
@@ -27,9 +27,9 @@ Non-live implementation, mocks and schema work are authorized. Affected live act
 
 P8 can run alongside development responder work after G1. P5/P6 use mocks and fixed schemas before live wiring; the P5 schema must be agreed before P6 integration. P9 has two distinct milestones: enable production-origin triage only with explicit read/budget authorization, and demonstrate owner-approved promotion. An already reviewed development fix can exercise promotion before production-origin agent runs are enabled; an end-to-end production-alert demonstration requires that triage milestone first.
 
-![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=cf88e5fb6543e0d888a3f798f85f1e4830c7aba7)
+![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=96bec830f26af997d0f925fe38875ef8806d25ad)
 
-[Editable SVG](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/images/monitoring/stage5-monitoring-implementation-sequence.svg)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/images/monitoring/stage5-monitoring-implementation-sequence.svg)
 
 ```mermaid
 flowchart TD
@@ -86,9 +86,9 @@ Each package records linked issue/PR, tested commit, real checks and independent
 
 ## Published diagrams
 
-![End-to-end architecture](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=cf88e5fb6543e0d888a3f798f85f1e4830c7aba7)
+![End-to-end architecture](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=96bec830f26af997d0f925fe38875ef8806d25ad)
 
-![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=cf88e5fb6543e0d888a3f798f85f1e4830c7aba7)
+![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=96bec830f26af997d0f925fe38875ef8806d25ad)
 
 ## Implementation delivery status
 
@@ -97,12 +97,12 @@ As of 23 October 2026, these changes are reviewable. No monitoring enablement, A
 | Change | Delivery | Live status |
 |---|---|---|
 | Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Human feedback addressed; model selection pending |
-| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | CI passed; protected setup and approved IAM apply pending |
+| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | YAML-driven revision passed 57 local configuration tests; revised CI and live setup pending |
 | Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Mock checks passed; disabled pending account setup |
-| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Independent review passed; CI and approved live setup pending |
+| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Receiver review/tests passed; follow-up IAM inventory fix and live setup pending |
 
 Direct telemetry (#225), dashboards/synthetic alert (#226), and agent workflow (#228) are in implementation. Development recovery (#229) and separately approved production work (#230/#231) remain outstanding. The configuration PR is being amended following owner review so approved YAML manifests determine its mappings without duplicated Python inventories.
 
 The owner selected the existing shared stack https://alanlima.grafana.net/ and Free limits for all environments. Live read-only UI inspection shows a temporary trial with 10 days left; this is not approval to use paid features or trial-only allowances. The [instance details](https://grafana.com/orgs/alanlima/stacks/1880841/grafana) verify Australia, Grafana region `prod-au-southeast-1`, AWS region `ap-southeast-2`. The [OTLP details](https://grafana.com/orgs/alanlima/stacks/1880841/otlp-info) verify instance `1880841` and endpoint `https://otlp-gateway-prod-au-southeast-1.grafana.net/otlp`. Faro app endpoints, scoped credentials and live acceptance remain pending.
 
-Editable SVG sources remain in the repository; PNG previews are published here for tablet viewing. [Source and icon attribution](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/images/monitoring/README.md).
+Editable SVG sources remain in the repository; PNG previews are published here for tablet viewing. [Source and icon attribution](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/images/monitoring/README.md).

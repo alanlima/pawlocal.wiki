@@ -1,8 +1,8 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/specs/incident-responder.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/specs/incident-responder.md). Live acceptance remains tracked in #59 and #42.
 
 # Incident responder specification — Issue #42
 
-**Status: agreed simplified design for planning; implementation and live acceptance pending.** Baseline [#42](https://github.com/alanlima/pawlocal/issues/42), dependent on development acceptance G1 under [#59 hosted observability](Hosted-observability). See the [implementation plan](Monitoring-and-incident-response) and [DEC-011](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
+**Status: agreed simplified design for planning; implementation and live acceptance pending.** Baseline [#42](https://github.com/alanlima/pawlocal/issues/42), dependent on development acceptance G1 under [#59 hosted observability](Hosted-observability). See the [implementation plan](Monitoring-and-incident-response) and [DEC-011](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
 
 ## Explicit amendment and readiness boundary
 
@@ -39,9 +39,9 @@ Runtime secret **values** remain outside Terraform state, deployment environment
 
 ## End-to-end workflow and lifecycle
 
-![Incident and agent lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=cf88e5fb6543e0d888a3f798f85f1e4830c7aba7)
+![Incident and agent lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=96bec830f26af997d0f925fe38875ef8806d25ad)
 
-[Editable SVG](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/images/monitoring/stage5-monitoring-agent-lifecycle.svg)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/images/monitoring/stage5-monitoring-agent-lifecycle.svg)
 
 1. **Observe/alert:** direct OTLP and Faro correlate the journey; external probes detect low-traffic outages. Grafana sends signed `firing`/`resolved` events.
 2. **Receive/dispatch:** Lambda verifies raw-body HMAC/timestamp, schema/size and environment/service/alert allow-lists. It dispatches only `incident-responder.yml` on trusted `main` in `alanlima/pawlocal`. Return **204 only after GitHub accepts dispatch**. Failure or uncertainty returns non-2xx so Grafana can retry; demonstrate actual retry behaviour.
@@ -64,7 +64,7 @@ Lifecycle: `RECEIVED → DISPATCH_ACCEPTED → ADMITTED → TRIAGING → REPRODU
 
 ## Agent authority, review and runtime
 
-**The model, reasoning effort and service tier will be selected later.** No default profile is approved. Pin the Action commit/CLI when implementation is reviewed, and verify the owner-selected model profile/API project and data handling before admission. `OPENAI_API_KEY` remains a protected setup credential; an interactive subscription does not fund unattended API work. The selected profile must include supported limits, current rate provenance and a reviewed API entitlement smoke test. See the [model policy](https://github.com/alanlima/pawlocal/blob/cf88e5fb6543e0d888a3f798f85f1e4830c7aba7/docs/model-policy.md#incident-responder-model-selection-and-admission-42).
+**The model, reasoning effort and service tier will be selected later.** No default profile is approved. Pin the Action commit/CLI when implementation is reviewed, and verify the owner-selected model profile/API project and data handling before admission. `OPENAI_API_KEY` remains a protected setup credential; an interactive subscription does not fund unattended API work. The selected profile must include supported limits, current rate provenance and a reviewed API entitlement smoke test. See the [model policy](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/model-policy.md#incident-responder-model-selection-and-admission-42).
 
 Coder/reviewer receive read-only GitHub access, bounded redacted evidence and no App keys, publication, deployment or AWS write credentials. Only trusted preflight/publisher have issue-write capability; only publisher has content/PR writes, and it never executes candidate scripts. Fixes exclude workflow/infrastructure/security-policy/IAM/authentication/secrets/data repair. Logs/source/model output are untrusted data, never shell instructions.
 
