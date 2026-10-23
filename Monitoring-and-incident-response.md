@@ -94,3 +94,15 @@ Each package records linked issue/PR, tested commit, real checks and independent
 ## Source and review
 
 Repository specification review: [PR #232](https://github.com/alanlima/pawlocal/pull/232), commit `f52ec242dd50b6c12a056cf240b822f9aba9b97d`. The PR is unmerged; this wiki is the published planning view. Implementation status is tracked in the linked issues. [Diagram icon attribution and regeneration](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/images/monitoring/icons/SOURCES.md).
+
+## Implementation delivery status
+
+As of 23 October 2026, the following reviewable changes are open. They do not establish live acceptance; consult the linked PR checks for current validation results.
+
+| Change | Reviewable delivery | Live status |
+|---|---|---|
+| Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Published planning view; no enablement |
+| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | Target/source setup and approved IAM apply pending |
+| Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Both binding entries disabled; account setup pending |
+
+Direct telemetry (#225), dashboards/synthetic alert (#226), and Lambda intake (#227) are in implementation. The agent workflow (#228), development recovery (#229) and separately approved production work (#230/#231) remain outstanding.
