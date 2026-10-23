@@ -1,4 +1,4 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
 
 # Hosted observability specification — Issue #59
 
@@ -6,7 +6,7 @@
 
 ## Scope, baseline and readiness
 
-Enable Grafana Cloud Free for the hosted search → API → database → place-details journey, first development, then separately approved production. Local Compose observability remains governed by [the local specification](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/specs/observability.md). Six reproducible dashboards, privacy, fail-open delivery, one reviewed user-impact alert and recovery evidence are the delivery outcomes.
+Enable Grafana Cloud Free for the hosted search → API → database → place-details journey, first development, then separately approved production. Local Compose observability remains governed by [the local specification](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/specs/observability.md). Six reproducible dashboards, privacy, fail-open delivery, one reviewed user-impact alert and recovery evidence are the delivery outcomes.
 
 The baseline issues still describe a custom server-side browser relay and backend-owned durable webhook intake. This specification explicitly selects direct Faro hosted intake and a separate Function URL with accepted-dispatch semantics. The related issue/contract amendments must be reviewed and recorded before their affected live activation and acceptance; this PR does not claim existing issue acceptance criteria already match.
 
@@ -16,15 +16,15 @@ Current readiness evidence: [development release run 39809521175](https://github
 
 ## Selected Grafana account
 
-The owner selected **`https://alanlima.grafana.net/`** as the shared stack for all environments, with **Free as the intended operating limit**. Read-only Grafana UI inspection verified stack/OTLP instance ID **1880841**, Grafana region **`prod-au-southeast-1`** (Australia), cloud provider **AWS `ap-southeast-2`**, and endpoint **`https://otlp-gateway-prod-au-southeast-1.grafana.net/otlp`**. The UI also showed a trial with 10 days remaining; do not count trial/paid entitlements as verified Free capacity. Sources: [instance/region](https://grafana.com/orgs/alanlima/stacks/1880841/grafana), [OTLP connection](https://grafana.com/orgs/alanlima/stacks/1880841/otlp-info), observed 23 October 2026.
+The owner selected **one shared Grafana Cloud stack for all environments**, with separate Faro applications and **Free as the intended operating limit**. Stack URL/ID, region, OTLP connection and datasource UIDs come from approved deployment configuration and read-only discovery; reusable design docs do not embed personal account identifiers. Trial entitlements are not evidence of Free capacity; verify actual account quotas and per-signal privacy before activation.
 
 Use separate `pawlocal-development` / `pawlocal-production` Faro apps with exact matching origins in that same stack. API credential access, datasource bindings, actual Free quotas/retention and per-signal read/privacy proof remain pending. Disabled configuration remains disabled. Do not select separate accounts as the solution or treat folders/labels as authorization: withhold signals the requester cannot access safely. These public setup observations authorize no provisioning or model admission.
 
 ## Architecture
 
-![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=96bec830f26af997d0f925fe38875ef8806d25ad)
+![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=4b22935d9759b7c9d9d3c4579afb4af54706ca76)
 
-[Editable SVG](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/images/monitoring/stage5-monitoring-cloud-agent.svg) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/96bec830f26af997d0f925fe38875ef8806d25ad/docs/images/monitoring/README.md)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/stage5-monitoring-cloud-agent.svg) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/README.md)
 
 - FastAPI exports batched asynchronous OTLP/HTTP directly to Grafana Cloud with a private server-side ingestion credential.
 - React uses Grafana Faro's hosted frontend collector and public application key. No private Grafana ingestion token goes into browser code.
@@ -84,7 +84,7 @@ Expand `{environment}` to exactly development/production. R = matching release E
 
 Inventory collisions before source creation; never overwrite/adopt silently. Approved Grafana endpoint/instance/Faro values originate from actual Grafana setup, not invented AWS URLs. Do not add a separate Faro app-key parameter unless the supported collector URL/SDK API requires an identified extra consumer. Backend derives its exact secret path from validated environment; no unused ARN mapping. `OTEL_SDK_DISABLED` is inverse of the one backend toggle.
 
-Use only `store_key`, `environment`, `github_environment`, `env_name`, optional `secret`, optional `validations`. Non-secret rows use `secret: false`; query-token uses `secret: true`; selected enabled-feature sources use `validations: [required]`. The current schema has no conditional-required field: review feature-specific selection so disabled releases do not require absent Grafana resources, retaining unrelated required checks.
+Use only `store_key`, `environment`, `github_environment`, `env_name`, optional `secret`, optional `validations`. The single active YAML contains public rows with `secret: false`. The copier warns and skips missing sources or destination Environments in both modes; permission errors fail. Consuming release/responder workflows enforce their required configuration and enabled/disabled modes. Public reader admission uses the three #237 authorization tags. The query-token example below is a future proposal, absent from the active mapping and public reader grant until separate secret-reader scope and lifecycle approval.
 
 ```yaml
 store_key: /pawlocal/{environment}/secrets/grafana/query-token
@@ -98,8 +98,8 @@ validations: [required]
 ### Required synchronization and release changes
 
 1. P1 changes actual `ops/configuration/parameter-mapping.yaml`, inventory, source producers and consumers together. No speculative/unused mapping rows or fingerprint machinery.
-2. `ops/configuration/reconcile.py` rejects on-call targets today. Explicitly allow only `oncall-development` / `oncall-production`, create/review main-only protected Environments before synchronization, review exact reader/API token authority and test foreign/mismatched targets remain denied. Do not add implicit Environment creation or deployment OIDC to on-call jobs.
-3. Reconciliation readers receive only exact query-token SSM access and necessary KMS decrypt permission with matching encryption context. Runtime backend reads only its matching OTLP token; receiver only matching HMAC/dispatch key. No by-path/history/broad secret reads. Verify public values by read-back; verify secret synchronization by successful encrypted GitHub API write, never plaintext comparison/read-back.
+2. P1 explicitly allows only `oncall-development` / `oncall-production` as additional targets. Missing targets warn and skip without source reads or creation; existing on-call targets must have an exact main-only branch policy before source reads. Review reader/API token authority and test foreign/mismatched targets remain denied. Initial target setup is separate from the unattended incident lifecycle; do not add deployment OIDC to on-call jobs.
+3. Public reconciliation uses tag-conditioned SSM reads. Future query-token synchronization requires separately approved exact SSM access and necessary KMS decrypt permission with matching encryption context; it is not active in P1. Runtime backend reads only its matching OTLP token; receiver only matching HMAC/dispatch key. No by-path/history/broad secret reads. Verify public values by read-back; verify secret synchronization by successful encrypted GitHub API write, never plaintext comparison/read-back.
 4. Extend frontend field/snapshot validation and public build consumption for `VITE_FARO_COLLECTOR_URL` and reviewed enabled/disabled modes; private tokens never enter public snapshots/bundles.
 5. P3 coordinates Terraform runtime flags, `fullstack-release.yml`, `deploy-production.yml`, `terraform-environment.yml`, `frontend/src/config/releaseConfig.ts`, release-config validation, release/evidence schemas, `ops/validate-release-metadata.py` and the Lightsail adapter. Existing paths force/validate false. Preserve immutable identity/production eligibility while representing actual telemetry mode.
 
@@ -110,3 +110,7 @@ validations: [required]
 G1 requires exact development release/digest, all six dashboards, bounded usage, correlation, privacy review, disable/outage/recovery tests and signed alert evidence. P8 separately approves production enablement, isolation and smoke evidence before #59 closure. Grafana folders/environment labels do not establish authorization; prove actual read scopes per signal before production agent reads.
 
 Operators must be able to reproduce dashboard provisioning from `observability/`, verify a synthetic journey, disable exports without breaking the app, rotate ingestion credentials safely, inspect no-data/export health and revert a configuration release through existing protected Terraform/release procedures. Dashboard drift is reconciled through source PRs. The approved region/account, data residency, initial thresholds and retention/usage proof are P0/P4 decisions; this specification does not pretend the account has been configured.
+
+## Unattended incident handoff (#239)
+
+After initial monitoring/privacy/credential/protection acceptance, the configured alert wakes the fully automatic controller: fix → fresh bound review → trusted PR → real CI → auto squash merge → verified dev → exact production promotion → verified recovery. There is no runtime human approval; the optional switch is deferred. Receiver route hints are omitted; configured alert authority and downstream rule validation govern incidents, while source/security scopes remain bounded. Initial setup and failed/out-of-scope escalation are separate from an approval-wait state. See DEC-012 and the responder specification.
