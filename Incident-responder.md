@@ -1,5 +1,7 @@
 > Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/48277024a7bddbda5fd443522c38c478479df7a2/docs/specs/incident-responder.md). Live acceptance remains tracked in #59 and #42.
 
+> **Current priority: development telemetry integration, without alerts.** [Owner request and rollout](https://github.com/alanlima/pawlocal/issues/225#issuecomment-6361626364). The owner also [approved the later full-loop G2 sequence](https://github.com/alanlima/pawlocal/issues/229#issuecomment-6361966640): separately reviewed production monitoring setup precedes the development-origin full-loop demonstration; production-origin incidents stay disabled until G2 passes. Canonical sequence/diagram synchronization is queued behind the dev rollout.
+
 # Incident responder specification — Issue #42
 
 **Status: owner-approved unattended MVP contract (#239); implementation and live acceptance pending.** Baseline [#42](https://github.com/alanlima/pawlocal/issues/42), dependent on development acceptance G1 under [#59 hosted observability](Hosted-observability). See the [implementation plan](Monitoring-and-incident-response) and [DEC-011](https://github.com/alanlima/pawlocal/blob/48277024a7bddbda5fd443522c38c478479df7a2/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).

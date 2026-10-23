@@ -1,5 +1,7 @@
 > Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/48277024a7bddbda5fd443522c38c478479df7a2/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
 
+> **Current priority: development telemetry integration, without alerts.** [Owner request and rollout](https://github.com/alanlima/pawlocal/issues/225#issuecomment-6361626364). The owner also [approved the later full-loop G2 sequence](https://github.com/alanlima/pawlocal/issues/229#issuecomment-6361966640): separately reviewed production monitoring setup precedes the development-origin full-loop demonstration; production-origin incidents stay disabled until G2 passes. Canonical sequence/diagram synchronization is queued behind the dev rollout.
+
 # Hosted observability specification — Issue #59
 
 **Status: agreed architecture for planning; documentation/specification PR. Implementation, provisioning and live acceptance remain pending.** This specification covers [#59](https://github.com/alanlima/pawlocal/issues/59); the dependent [incident responder](Incident-responder) belongs to [#42](https://github.com/alanlima/pawlocal/issues/42). Read the [ten-package implementation plan](Monitoring-and-incident-response).
