@@ -90,3 +90,7 @@ P7 proves success plus low-confidence escalation, failed tests/review, unavailab
 ## Completion boundaries
 
 Each package records linked issue/PR, tested commit, real checks and independent review. Provisioning additionally records reviewed exact saved plan and approved apply; green/skipped workflows are not deployment evidence. G1/G2 and production approvals are recorded separately. This specs PR completes documentation criteria in #222 only; it does not close #59/#42 or claim live monitoring/responder availability.
+
+## Source and review
+
+Repository specification review: [PR #232](https://github.com/alanlima/pawlocal/pull/232), commit `f52ec242dd50b6c12a056cf240b822f9aba9b97d`. The PR is unmerged; this wiki is the published planning view. Implementation status is tracked in the linked issues. [Diagram icon attribution and regeneration](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/images/monitoring/icons/SOURCES.md).
