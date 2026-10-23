@@ -1,14 +1,14 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/specs/incident-responder.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/specs/incident-responder.md). Live acceptance remains tracked in #59 and #42.
 
 # Incident responder specification — Issue #42
 
-**Status: owner-approved unattended MVP contract (#239); implementation and live acceptance pending.** Baseline [#42](https://github.com/alanlima/pawlocal/issues/42), dependent on development acceptance G1 under [#59 hosted observability](Hosted-observability). See the [implementation plan](Monitoring-and-incident-response) and [DEC-011](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
+**Status: owner-approved unattended MVP contract (#239); implementation and live acceptance pending.** Baseline [#42](https://github.com/alanlima/pawlocal/issues/42), dependent on development acceptance G1 under [#59 hosted observability](Hosted-observability). See the [implementation plan](Monitoring-and-incident-response) and [DEC-011](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
 
 ## Explicit amendment and readiness boundary
 
 The selected design replaces the older backend `POST /api/v1/webhooks/grafana/alerts`, durable recording/queue and `202` proposal with **one independent Lambda Function URL**, HMAC authentication and `204` only after accepted GitHub dispatch. It weakens receiver durability: there is no AWS incident database/queue and no exactly-once promise. Record the reviewed #42 acceptance/host/OpenAPI amendment before live activation. This docs PR does not change the running API or add a fictional backend route to `openapi.yaml`; the implementation PR defines a separate receiver contract/host rather than silently claiming the application API owns it.
 
-P0 records live-readiness evidence; stale open #43 and unmerged PR #182 are not definitive deployment status. Approved mock/schema/job work can proceed while live gates are resolved. One-time model/budget/privacy/identity/provisioning setup and G1/G2 acceptance remain explicit. Once activated, the allowlisted application-repair path has **no human approval at runtime**, including merge and production promotion. The optional human-approval switch is deferred; do not implement it in this MVP. [DEC-012](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/decisions.md#dec-012--fully-unattended-incident-remediation-mvp) supersedes earlier runtime approval clauses.
+P0 records live-readiness evidence; stale open #43 and unmerged PR #182 are not definitive deployment status. Approved mock/schema/job work can proceed while live gates are resolved. One-time model/budget/privacy/identity/provisioning setup and G1/G2 acceptance remain explicit. Once activated, the allowlisted application-repair path has **no human approval at runtime**, including merge and production promotion. The optional human-approval switch is deferred; do not implement it in this MVP. [DEC-012](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/decisions.md#dec-012--fully-unattended-incident-remediation-mvp) supersedes earlier runtime approval clauses.
 
 ## Resources and ownership
 
@@ -39,9 +39,9 @@ Runtime secret **values** remain outside Terraform state, deployment environment
 
 ## End-to-end workflow and lifecycle
 
-![Incident and agent lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=4b22935d9759b7c9d9d3c4579afb4af54706ca76)
+![Incident and agent lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=5ca6ff1fac49f702ba057a7638a14eb82547008c)
 
-[Editable SVG](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/stage5-monitoring-agent-lifecycle.svg)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/images/monitoring/stage5-monitoring-agent-lifecycle.svg)
 
 1. **Observe/alert:** direct OTLP and Faro correlate the journey; external probes detect low-traffic outages. Grafana sends signed `firing`/`resolved` events.
 2. **Receive/dispatch:** Lambda verifies raw-body HMAC/timestamp, schema/size and environment/service/alert allow-lists. It dispatches only `incident-responder.yml` on trusted `main` in the repository bound by trusted deployment configuration, never alert input. Return **204 only after GitHub accepts dispatch**. Failure or uncertainty returns non-2xx so Grafana can retry; demonstrate actual retry behaviour.
@@ -66,7 +66,7 @@ Lifecycle: `RECEIVED → DISPATCH_ACCEPTED → ADMITTED → TRIAGING → REPRODU
 
 ## Agent authority, review and runtime
 
-**The model, reasoning effort and service tier will be selected later.** No default profile is approved. Pin the Action commit/CLI when implementation is reviewed, and verify the owner-selected model profile/API project and data handling before admission. `OPENAI_API_KEY` remains a protected setup credential; an interactive subscription does not fund unattended API work. The selected profile must include supported limits, current rate provenance and a reviewed API entitlement smoke test. See the [model policy](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/model-policy.md#incident-responder-model-selection-and-admission-42).
+**The model, reasoning effort and service tier will be selected later.** No default profile is approved. Pin the Action commit/CLI when implementation is reviewed, and verify the owner-selected model profile/API project and data handling before admission. `OPENAI_API_KEY` remains a protected setup credential; an interactive subscription does not fund unattended API work. The selected profile must include supported limits, current rate provenance and a reviewed API entitlement smoke test. See the [model policy](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/model-policy.md#incident-responder-model-selection-and-admission-42).
 
 Coder/reviewer receive read-only GitHub access, bounded redacted evidence and no App keys, publication, deployment or AWS write credentials. Only trusted preflight/publisher have issue-write capability; only trusted publication/merge jobs receive scoped content/PR writes, and neither executes candidate scripts. The promoter alone receives fixed-workflow dispatch authority; model jobs receive neither merge nor release credentials. Fixes exclude workflow/infrastructure/security-policy/IAM/authentication/secrets/data repair. Logs/source/model output are untrusted data, never shell instructions.
 

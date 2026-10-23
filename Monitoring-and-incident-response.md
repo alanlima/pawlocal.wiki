@@ -1,8 +1,8 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/plans/monitoring-implementation.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/plans/monitoring-implementation.md). Live acceptance remains tracked in #59 and #42.
 
 # Monitoring integration — implementation plan
 
-**Status: owner-authorized documentation and non-live implementation; no provisioning or production activation implied.** Baselines [#59](https://github.com/alanlima/pawlocal/issues/59) and [#42](https://github.com/alanlima/pawlocal/issues/42). The ten linked packages below are the delivery sequence. [#239](https://github.com/alanlima/pawlocal/issues/239) / [DEC-012](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/decisions.md#dec-012--fully-unattended-incident-remediation-mvp) amend the MVP to fully automatic incident merge and production recovery; the optional human-approval switch is deferred. Read [hosted observability](Hosted-observability), [incident responder](Incident-responder) and [DEC-011](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
+**Status: owner-authorized documentation and non-live implementation; no provisioning or production activation implied.** Baselines [#59](https://github.com/alanlima/pawlocal/issues/59) and [#42](https://github.com/alanlima/pawlocal/issues/42). The ten linked packages below are the delivery sequence. [#239](https://github.com/alanlima/pawlocal/issues/239) / [DEC-012](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/decisions.md#dec-012--fully-unattended-incident-remediation-mvp) amend the MVP to fully automatic incident merge and production recovery; the optional human-approval switch is deferred. Read [hosted observability](Hosted-observability), [incident responder](Incident-responder) and [DEC-011](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
 
 ## Baseline and activation gates
 
@@ -29,9 +29,9 @@ The owner-requested #237/#238 public-tag reader refactor precedes #233. Its code
 
 P8 can run alongside development responder work after G1. P5/P6 use mocks and fixed schemas before live wiring; the P5 schema must be agreed before P6 integration. P9 has two distinct milestones: enable production-origin triage only with explicit read/budget authorization, and demonstrate automatic exact-release promotion and recovery. An already reviewed development fix can exercise promotion before production-origin agent runs are enabled; an end-to-end production-alert demonstration requires that triage milestone first.
 
-![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=4b22935d9759b7c9d9d3c4579afb4af54706ca76)
+![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=5ca6ff1fac49f702ba057a7638a14eb82547008c)
 
-[Editable SVG](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/stage5-monitoring-implementation-sequence.svg)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/images/monitoring/stage5-monitoring-implementation-sequence.svg)
 
 ```mermaid
 flowchart TD
@@ -64,8 +64,6 @@ Critical path for a production alert to yield a deployed fix: P0 → P1/P2 → P
 
 ## Configuration and source lifecycle
 
-Owner-requested public tag-reader prerequisite [#237](https://github.com/alanlima/pawlocal/issues/237) / [#238](https://github.com/alanlima/pawlocal/pull/238) precedes #233. Tag-based `GetParameter` may return `AccessDenied` for an absent untagged key; do not mask a real permission failure as absence. Verify actual missing-key behavior before live use; copy-only warn/skip policy does not silently grant metadata access.
-
 P1 implements the [exact source/destination contract](Hosted-observability#exact-planned-ssm-source-and-destination-contract). Change producers, `ops/configuration/parameter-mapping.yaml`, inventory and consumers together. Keep six minimal mapping fields only. Add only `oncall-development` / `oncall-production` to the currently restrictive target validator, establish protected main-only targets first, verify token/reader authority and negative tests. The single YAML copier warns and skips missing sources or destination Environments; genuine permission errors fail. Public reader admission uses the three #237 authorization tags. Required enabled/disabled configuration checks belong to the consuming release or responder workflow.
 
 Terraform publishes non-secret Strings; exact runtime SSM SecureStrings remain outside Terraform payloads. P1 records the narrowly approved owner creation/population/rotation procedure, not implied authorization. Backend reads exact OTLP token; Lambda exact HMAC/dispatch key. Query-token synchronization into `PAWLOCAL_GRAFANA_QUERY_TOKEN` is a later proposal, absent from the active YAML and public reader grant. It requires separately reviewed exact-source/KMS authority and a secret lifecycle before use; then verify successful encrypted GitHub secret API write, never plaintext read-back. OpenAI/publisher keys remain protected GitHub secrets outside synchronization.
@@ -91,9 +89,9 @@ Each package records linked issue/PR, tested commit, real checks and independent
 
 ## Published diagrams
 
-![End-to-end architecture](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=4b22935d9759b7c9d9d3c4579afb4af54706ca76)
+![End-to-end architecture](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=5ca6ff1fac49f702ba057a7638a14eb82547008c)
 
-![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=4b22935d9759b7c9d9d3c4579afb4af54706ca76)
+![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=5ca6ff1fac49f702ba057a7638a14eb82547008c)
 
 ## Implementation delivery status
 
@@ -104,14 +102,14 @@ As of 23 October 2026, these changes are reviewable. No monitoring enablement, A
 | Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Squash-merged as c07b4dd after final independent review and owner approval |
 | Unattended MVP amendment | [PR #240](https://github.com/alanlima/pawlocal/pull/240) / [issue #239](https://github.com/alanlima/pawlocal/issues/239) | Reviewed design for automatic merge and exact-release production promotion; implementation and one-time protection setup pending |
 | Tag-based public SSM reader | [PR #238](https://github.com/alanlima/pawlocal/pull/238) / [issue #237](https://github.com/alanlima/pawlocal/issues/237) | Squash-merged as 3c84cce after owner approval; ordered live tag/IAM rollout pending |
-| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | Single-YAML copy-only revision published; independent review and CI pass; live acceptance pending |
-| Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Mock checks passed; disabled pending account setup |
-| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Configurable repository/project, configured alert authority and generic collision checks reviewed; latest integration CI and live setup pending |
+| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | Squash-merged as 4bc22c9 after owner approval, independent review and passing CI; live acceptance pending |
+| Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Squash-merged as d0f0ef3 after owner approval, independent review and passing CI; disabled pending account setup |
+| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Squash-merged as ef639c1 after owner approval, independent review and passing CI; live IAM/App/resource setup pending |
 
-Dashboards and the managed synthetic journey are reviewable in [PR #236](https://github.com/alanlima/pawlocal/pull/236), including the shared notification-tree editing fix; independent review and CI pass, while live G1 remains pending. Direct telemetry (#225) and the agent workflow (#228) remain in implementation. Reconciliation uses one YAML manifest: copy available values; warn and skip actual missing sources. Tag-based authorization may return AccessDenied for an absent resource; this remains an explicit live-verification/design limitation, and access errors are not disguised as absence. Required build/release checks remain outside the synchronizer. Development recovery (#229) and production work (#230/#231) remain outstanding.
+Dashboards and the managed synthetic journey are reviewable in [PR #236](https://github.com/alanlima/pawlocal/pull/236), including the shared notification-tree editing fix; the reviewed commits are unchanged after rebasing onto merged prerequisites and CI is rerunning. Live G1 remains pending. Direct telemetry is reviewable in [PR #242](https://github.com/alanlima/pawlocal/pull/242), with independent review complete and a test-collection CI correction underway. The agent workflow (#228) remains in implementation. Reconciliation uses one YAML manifest: copy available values; warn and skip actual missing sources. Tag-based authorization may return AccessDenied for an absent resource; this remains an explicit live-verification/design limitation, and access errors are not disguised as absence. Required build/release checks remain outside the synchronizer. [#241](https://github.com/alanlima/pawlocal/issues/241) defines the proposed Terraform-owned, state-free secret lifecycle; no live secret setup is complete. Development recovery (#229) and production work (#230/#231) remain outstanding.
 
 The selected design uses one shared Grafana Cloud stack with Free limits for both environments. Actual account identifiers, stack URLs and regional connection values belong to deployment configuration. Faro endpoints, scoped credentials, Free entitlement and live acceptance remain pending. Trial-only allowances are not an approved operating limit.
 
 The MVP has no runtime human approval: trusted automatic squash merge follows fresh review and real candidate CI; production promotion selects the exact development-verified release automatically. The optional human-approval switch is deferred. Initial credentials, budget/model selection, privacy setup and billable provisioning remain separate setup decisions. Existing human CodeOwner and production Environment reviewer requirements must be replaced by the reviewed machine gates before activation; no live settings have changed.
 
-Editable SVG sources remain in the repository; PNG previews are published here for tablet viewing. [Source and icon attribution](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/README.md).
+Editable SVG sources remain in the repository; PNG previews are published here for tablet viewing. [Source and icon attribution](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/images/monitoring/README.md).

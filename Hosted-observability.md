@@ -1,4 +1,4 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
 
 # Hosted observability specification — Issue #59
 
@@ -6,7 +6,7 @@
 
 ## Scope, baseline and readiness
 
-Enable Grafana Cloud Free for the hosted search → API → database → place-details journey, first development, then separately approved production. Local Compose observability remains governed by [the local specification](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/specs/observability.md). Six reproducible dashboards, privacy, fail-open delivery, one reviewed user-impact alert and recovery evidence are the delivery outcomes.
+Enable Grafana Cloud Free for the hosted search → API → database → place-details journey, first development, then separately approved production. Local Compose observability remains governed by [the local specification](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/specs/observability.md). Six reproducible dashboards, privacy, fail-open delivery, one reviewed user-impact alert and recovery evidence are the delivery outcomes.
 
 The baseline issues still describe a custom server-side browser relay and backend-owned durable webhook intake. This specification explicitly selects direct Faro hosted intake and a separate Function URL with accepted-dispatch semantics. The related issue/contract amendments must be reviewed and recorded before their affected live activation and acceptance; this PR does not claim existing issue acceptance criteria already match.
 
@@ -22,9 +22,9 @@ Use separate `pawlocal-development` / `pawlocal-production` Faro apps with exact
 
 ## Architecture
 
-![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=4b22935d9759b7c9d9d3c4579afb4af54706ca76)
+![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=5ca6ff1fac49f702ba057a7638a14eb82547008c)
 
-[Editable SVG](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/stage5-monitoring-cloud-agent.svg) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/4b22935d9759b7c9d9d3c4579afb4af54706ca76/docs/images/monitoring/README.md)
+[Editable SVG](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/images/monitoring/stage5-monitoring-cloud-agent.svg) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/5ca6ff1fac49f702ba057a7638a14eb82547008c/docs/images/monitoring/README.md)
 
 - FastAPI exports batched asynchronous OTLP/HTTP directly to Grafana Cloud with a private server-side ingestion credential.
 - React uses Grafana Faro's hosted frontend collector and public application key. No private Grafana ingestion token goes into browser code.
