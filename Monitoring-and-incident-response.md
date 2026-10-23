@@ -1,16 +1,8 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/plans/monitoring-implementation.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/plans/monitoring-implementation.md). Live acceptance remains tracked in #59 and #42.
 
 # Monitoring integration — implementation plan
 
-**Status: owner-authorized documentation and non-live implementation; no provisioning or production activation implied.** Baselines [#59](https://github.com/alanlima/pawlocal/issues/59) and [#42](https://github.com/alanlima/pawlocal/issues/42). The ten linked packages below are the delivery sequence. Read [hosted observability](Hosted-observability), [incident responder](Incident-responder) and [DEC-011](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
-
-## Architecture and lifecycle
-
-![Minimal cloud architecture](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png)
-
-![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png)
-
-The sequence diagram below maps implementation packages to GitHub issues. [Configuration and Grafana setup specification](Hosted-observability) and [receiver/agent specification](Incident-responder) contain the full resource and credential contracts.
+**Status: owner-authorized documentation and non-live implementation; no provisioning or production activation implied.** Baselines [#59](https://github.com/alanlima/pawlocal/issues/59) and [#42](https://github.com/alanlima/pawlocal/issues/42). The ten linked packages below are the delivery sequence. Read [hosted observability](Hosted-observability), [incident responder](Incident-responder) and [DEC-011](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/decisions.md#dec-011--hosted-observability-and-minimal-cloud-incident-responder).
 
 ## Baseline and activation gates
 
@@ -28,16 +20,16 @@ Non-live implementation, mocks and schema work are authorized. Affected live act
 | P3 [#225](https://github.com/alanlima/pawlocal/issues/225) | #59 | Direct development telemetry and release contract / frontend + backend + platform | P1 + P2 | Correlated redacted journey, bounded async backend export, Faro public collector URL, exact runtime SSM token loading/rotation; coherent enabled/disabled manifests/build/workflow/runtime evidence |
 | P4 [#226](https://github.com/alanlima/pawlocal/issues/226) | #59 | Six dashboards, synthetic alert and G1 / platform + independent reviewer + owner | P3 | Usable templates, bounded usage/privacy/isolation, firing/resolved/no-data and disabled/outage/recovery demonstration against exact development release; G1 accepted |
 | P5 [#227](https://github.com/alanlima/pawlocal/issues/227) | #42 | Minimal Lambda intake / backend + platform | P1; G1 before live wiring | Raw-body HMAC/timestamp/schema/limits/allowlists, fixed dispatch, 204 only after acceptance, non-2xx failure; reviewed plan and approved apply; documented weaker delivery boundary |
-| P6 [#228](https://github.com/alanlima/pawlocal/issues/228) | #42 | Trusted GitHub fixer/reviewer/publisher / platform + engineer owners | P1 + P5 input schema | Pinned Action/CLI, two independent model calls, one attempt/active run, 20-minute admitted deadline, trusted incident claim/freshness checks, isolated credentials and publisher; denied authority tests |
+| P6 [#228](https://github.com/alanlima/pawlocal/issues/228) | #42 | Trusted GitHub fixer/reviewer/publisher / platform + engineer owners | P1 + P5 input schema | Pinned Action/CLI and approved model profile, monthly admission quota with token/cost reservation, two independent model calls, one attempt/active run, 20-minute admitted deadline, trusted incident claim/freshness checks, isolated credentials and publisher; denied authority tests |
 | P7 [#229](https://github.com/alanlima/pawlocal/issues/229) | #42 | Development repair demonstration and G2 / integration owner + reviewer + owner | P4 + P5 + P6 | Automatic alert → triage/test/fix/fresh review/PR → human squash merge → exact verified development release and recovery; duplicate/lost/cancelled/stale/timeout/escalation cases; G2 accepted |
 | P8 [#230](https://github.com/alanlima/pawlocal/issues/230) | #59 | Production monitoring / platform + owner | P4/G1 + separate production approvals | Matching configuration, approved saved plan/apply, six dashboards, isolation/usage/privacy/rotation/fail-open smoke evidence; #59 closes only on full acceptance |
 | P9 [#231](https://github.com/alanlima/pawlocal/issues/231) | #42 | Production triage and human promotion / owner + platform + reviewer | P7/G2 + P8 | Explicit production read/run-budget approval, bounded alert-origin PR only; owner manual protected promotion of exact development-verified SHA/digest; actual journey/recovery observation and audit |
 
 P8 can run alongside development responder work after G1. P5/P6 use mocks and fixed schemas before live wiring; the P5 schema must be agreed before P6 integration. P9 has two distinct milestones: enable production-origin triage only with explicit read/budget authorization, and demonstrate owner-approved promotion. An already reviewed development fix can exercise promotion before production-origin agent runs are enabled; an end-to-end production-alert demonstration requires that triage milestone first.
 
-![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png)
+![Implementation sequence and gates](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
-[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.svg)
+[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-implementation-sequence.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
 ```mermaid
 flowchart TD
@@ -83,7 +75,7 @@ P6 serializes `cancel-in-progress: false` with verified bounded queue behavior. 
 
 Reproduce against affected deployed SHA, fix on trusted current main and report release lag if already fixed. Bind patch/base/candidate/report hashes and independently rerun tests; invalidate review when inputs change. The credential-bearing publisher validates deterministic evidence and never executes candidate scripts or trusts a model assertion that tests passed. Fixes exclude workflows, IAM/auth/security policy, secrets, infrastructure and data repair.
 
-Both independent calls use `gpt-6.1-sol`, medium effort, Standard service and a separately funded API project. One attempt per incident generation; one active remediation per environment. Propagate a trusted absolute 20-minute deadline from admission across preflight/model/tests/review/publishing and inter-job scheduling. Initial queue waiting is excluded. Per-job 20 minutes is insufficient. Rejected/timed-out work escalates; no automatic fix/retry loop. The $20/month planning threshold is not a hard cap or apply authorization.
+Model, reasoning effort and service tier remain pending selection. Both independent calls require an explicitly approved protected model/rate profile and separately funded API project; no hardcoded default or numeric spend allowance is approved. One attempt per incident generation; one active remediation per environment. Propagate a trusted absolute 20-minute deadline from admission across preflight/model/tests/review/publishing and inter-job scheduling. Initial queue waiting is excluded. Per-job 20 minutes is insufficient. Rejected/timed-out work escalates; no automatic fix/retry loop. No monthly spend amount is approved here. Admission remains disabled until the owner approves a model/rate profile, monthly quota and token/cost bounds.
 
 P7 proves success plus low-confidence escalation, failed tests/review, unavailable provider, timeout, dedupe and stale-state safety. P8/P9 verify privacy/authorization and denied production deployment access. Recovery requires actual release identity, original regression, healthy external journey, resolved alert and observation window. Failed production smoke escalates through existing owner-approved Terraform/release recovery procedures under #44; no automatic infrastructure rollback is introduced.
 
@@ -91,18 +83,26 @@ P7 proves success plus low-confidence escalation, failed tests/review, unavailab
 
 Each package records linked issue/PR, tested commit, real checks and independent review. Provisioning additionally records reviewed exact saved plan and approved apply; green/skipped workflows are not deployment evidence. G1/G2 and production approvals are recorded separately. This specs PR completes documentation criteria in #222 only; it does not close #59/#42 or claim live monitoring/responder availability.
 
-## Source and review
 
-Repository specification review: [PR #232](https://github.com/alanlima/pawlocal/pull/232), commit `f52ec242dd50b6c12a056cf240b822f9aba9b97d`. The PR is unmerged; this wiki is the published planning view. Implementation status is tracked in the linked issues. [Diagram icon attribution and regeneration](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/images/monitoring/icons/SOURCES.md).
+## Published diagrams
+
+![End-to-end architecture](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
+
+![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
 ## Implementation delivery status
 
-As of 23 October 2026, the following reviewable changes are open. They do not establish live acceptance; consult the linked PR checks for current validation results.
+As of 23 October 2026, these changes are reviewable. No monitoring enablement, AWS apply or model spending has occurred.
 
-| Change | Reviewable delivery | Live status |
+| Change | Delivery | Live status |
 |---|---|---|
-| Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Published planning view; no enablement |
-| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | Target/source setup and approved IAM apply pending |
-| Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Both binding entries disabled; account setup pending |
+| Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Human feedback addressed; model selection pending |
+| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | CI passed; protected setup and approved IAM apply pending |
+| Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Mock checks passed; disabled pending account setup |
+| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Independent review passed; CI and approved live setup pending |
 
-Direct telemetry (#225), dashboards/synthetic alert (#226), and Lambda intake (#227) are in implementation. The agent workflow (#228), development recovery (#229) and separately approved production work (#230/#231) remain outstanding.
+Direct telemetry (#225), dashboards/synthetic alert (#226), and agent workflow (#228) are in implementation. Development recovery (#229) and separately approved production work (#230/#231) remain outstanding. The configuration PR is being amended following owner review so approved YAML manifests determine its mappings without duplicated Python inventories.
+
+The owner selected the existing shared stack https://alanlima.grafana.net/ and Free limits for all environments. Live read-only UI inspection shows a temporary trial with 10 days left; this is not approval to use paid features or trial-only allowances. The [instance details](https://grafana.com/orgs/alanlima/stacks/1880841/grafana) verify Australia, Grafana region `prod-au-southeast-1`, AWS region `ap-southeast-2`. The [OTLP details](https://grafana.com/orgs/alanlima/stacks/1880841/otlp-info) verify instance `1880841` and endpoint `https://otlp-gateway-prod-au-southeast-1.grafana.net/otlp`. Faro app endpoints, scoped credentials and live acceptance remain pending.
+
+Editable SVG sources remain in the repository; PNG previews are published here for tablet viewing. [Source and icon attribution](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/README.md).

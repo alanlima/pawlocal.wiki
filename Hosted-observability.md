@@ -1,4 +1,4 @@
-> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
+> Planning publication, 23 October 2026. Canonical specification: [repository source](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/specs/hosted-observability.md). Live acceptance remains tracked in #59 and #42.
 
 # Hosted observability specification — Issue #59
 
@@ -6,7 +6,7 @@
 
 ## Scope, baseline and readiness
 
-Enable Grafana Cloud Free for the hosted search → API → database → place-details journey, first development, then separately approved production. Local Compose observability remains governed by [the local specification](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/specs/observability.md). Six reproducible dashboards, privacy, fail-open delivery, one reviewed user-impact alert and recovery evidence are the delivery outcomes.
+Enable Grafana Cloud Free for the hosted search → API → database → place-details journey, first development, then separately approved production. Local Compose observability remains governed by [the local specification](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/specs/observability.md). Six reproducible dashboards, privacy, fail-open delivery, one reviewed user-impact alert and recovery evidence are the delivery outcomes.
 
 The baseline issues still describe a custom server-side browser relay and backend-owned durable webhook intake. This specification explicitly selects direct Faro hosted intake and a separate Function URL with accepted-dispatch semantics. The related issue/contract amendments must be reviewed and recorded before their affected live activation and acceptance; this PR does not claim existing issue acceptance criteria already match.
 
@@ -14,11 +14,17 @@ The baseline issues still describe a custom server-side browser relay and backen
 
 Current readiness evidence: [development release run 39809521175](https://github.com/alanlima/pawlocal/actions/runs/39809521175) and [production promotion run 39812132462](https://github.com/alanlima/pawlocal/actions/runs/39812132462) completed application apply/reconciliation/verification for source SHA `3ee834f`. A read-only audit on 23 October 2026 returned HTTP 200 for both frontend roots, API `/health` and `/api/v1/places?limit=1`. This establishes reachable release surfaces, not hosted monitoring or responder acceptance. #191 and #203–#206 are closed; #43/#75/#135 are open historical umbrella trackers whose status cannot replace this evidence. Recent green [run 39865715956](https://github.com/alanlima/pawlocal/actions/runs/39865715956) skipped deployment and is not new deployment proof. P0 accepts reviewed readiness gates, not automatic closure of those umbrella issues.
 
+## Selected Grafana account
+
+The owner selected **`https://alanlima.grafana.net/`** as the shared stack for all environments, with **Free as the intended operating limit**. Read-only Grafana UI inspection verified stack/OTLP instance ID **1880841**, Grafana region **`prod-au-southeast-1`** (Australia), cloud provider **AWS `ap-southeast-2`**, and endpoint **`https://otlp-gateway-prod-au-southeast-1.grafana.net/otlp`**. The UI also showed a trial with 10 days remaining; do not count trial/paid entitlements as verified Free capacity. Sources: [instance/region](https://grafana.com/orgs/alanlima/stacks/1880841/grafana), [OTLP connection](https://grafana.com/orgs/alanlima/stacks/1880841/otlp-info), observed 23 October 2026.
+
+Use separate `pawlocal-development` / `pawlocal-production` Faro apps with exact matching origins in that same stack. API credential access, datasource bindings, actual Free quotas/retention and per-signal read/privacy proof remain pending. Disabled configuration remains disabled. Do not select separate accounts as the solution or treat folders/labels as authorization: withhold signals the requester cannot access safely. These public setup observations authorize no provisioning or model admission.
+
 ## Architecture
 
-![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png)
+![Hosted monitoring and cloud responder](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0)
 
-[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.svg) Â· [source generator](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/images/monitoring/generate-stage5-diagrams.py) Â· [icon attribution](https://github.com/alanlima/pawlocal/blob/f52ec242dd50b6c12a056cf240b822f9aba9b97d/docs/images/monitoring/icons/SOURCES.md)
+[Editable SVG](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-cloud-agent.png?v=6beb503e1dd81a21b7bbca8dca335144cbdf8ee0) · [editing and attribution](https://github.com/alanlima/pawlocal/blob/6beb503e1dd81a21b7bbca8dca335144cbdf8ee0/docs/images/monitoring/README.md)
 
 - FastAPI exports batched asynchronous OTLP/HTTP directly to Grafana Cloud with a private server-side ingestion credential.
 - React uses Grafana Faro's hosted frontend collector and public application key. No private Grafana ingestion token goes into browser code.
