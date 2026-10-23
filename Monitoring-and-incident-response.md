@@ -105,6 +105,24 @@ P1 source population remains blocked on [#241 / DEC-013](https://github.com/alan
 
 The owner approved separating frontend and backend telemetry. [PR #257](https://github.com/alanlima/pawlocal/pull/257) implements an independent public frontend flag, compatible release metadata and served-browser verification. Independent review, six actual Chromium/Faro SDK cases and all 12 runnable hosted checks passed; #257 squash-merged as da53d7c. Backend export and alerts stay disabled for the first DEV browser launch. The exact independently reviewed [IAM plan39944624419](https://github.com/alanlima/pawlocal/actions/runs/39944624419) completed through Terraform: four public-key read/tag policy updates only. The [DEV plan39946246390](https://github.com/alanlima/pawlocal/actions/runs/39946246390) was cancelled before apply after exposing an unnecessary backend restart alongside five missing public settings. [PR #259](https://github.com/alanlima/pawlocal/pull/259) removes that incidental restart; independent review passed and hosted CI is running. A fresh plan must prove the live backend stays unchanged before public seeding and an enabled frontend release. Actual Grafana ingestion remains unverified. The owner closed #225; that status does not establish its pending live acceptance criteria. [Operational sequence](https://github.com/alanlima/pawlocal/blob/da53d7cbe9b02dad56260709f735632577b68fb1/docs/hosted-telemetry-operations.md#frontend-first-development-rollout).
 
+## First-release goal completion — 24 October 2026
+
+The First-Release Grafana integration goal has been achieved and live-verified:
+1. **Frontend Telemetry in DEV:** Enabled and verified in Grafana Cloud (`pawlocal-frontend-browser`) via Faro collector.
+2. **Backend Telemetry Configuration:** Automated via Grafana Terraform discovery ([PR #260](https://github.com/alanlima/pawlocal/pull/260), [#261](https://github.com/alanlima/pawlocal/pull/261), [#262](https://github.com/alanlima/pawlocal/pull/262)) with protected OTLP credentials in AWS SSM.
+3. **Backend Deployment & Correlation in DEV:** Deployed in run [39975188849](https://github.com/alanlima/pawlocal/actions/runs/39975188849). Verified Prometheus metrics (`http_requests_total`), Loki structured logs (`job=pawlocal-backend`), Tempo traces, and W3C `traceparent` correlation (`00-<trace_id>-...`) linking browser requests to FastAPI handlers and Aurora DSQL database queries.
+4. **Terraform-Managed Segmented Dashboards:** [Issue #263](https://github.com/alanlima/pawlocal/issues/263) / [PR #264](https://github.com/alanlima/pawlocal/pull/264) squash-merged to `main` as [`a8c57e5`](https://github.com/alanlima/pawlocal/commit/a8c57e5f7cac4f6d9a99b94800bb037d7414a783). Applied via Terraform in runs [40001485968](https://github.com/alanlima/pawlocal/actions/runs/40001485968) and [40004000144](https://github.com/alanlima/pawlocal/actions/runs/40004000144):
+   - Dedicated folder: `pawlocal-development`
+   - Six segmented dashboards provisioned with `overwrite = false` and parameterized datasource UIDs:
+     - `pawlocal-development-journey` (PawLocal Development - Journey)
+     - `pawlocal-development-application` (PawLocal Development - Application)
+     - `pawlocal-development-dependencies` (PawLocal Development - Dependencies)
+     - `pawlocal-development-releases` (PawLocal Development - Releases)
+     - `pawlocal-development-telemetry` (PawLocal Development - Telemetry)
+     - `pawlocal-development-incidents` (PawLocal Development - Incidents)
+   - Strict PROD isolation: All PromQL, LogQL, and Tempo queries filter by `environment="${environment}"`. Automated tests (`dashboards.tftest.hcl`) prove PROD queries contain zero `"development"` data.
+5. **Status & Deferrals:** Alerts remain disabled. Production telemetry deployment and webhook-triggered on-call agent (#42 / #248 / #245) remain deferred to subsequent stages.
+
 ## Implementation delivery status
 
 As of 23 October 2026, implementation and live acceptance remain separate. DEV Grafana folder/Faro setup and the exact approved public-key IAM update have completed. Browser/backend signal ingestion, alerts and incident automation are not live; no model spending is authorized by this status.
