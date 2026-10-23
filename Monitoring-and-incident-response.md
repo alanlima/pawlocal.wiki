@@ -101,6 +101,10 @@ P1 source population remains blocked on [#241 / DEC-013](https://github.com/alan
 
 ![Incident lifecycle](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/stage5-monitoring-agent-lifecycle.png?v=48277024a7bddbda5fd443522c38c478479df7a2)
 
+## Frontend-first connection
+
+The owner approved separating frontend and backend telemetry. [PR #257](https://github.com/alanlima/pawlocal/pull/257) implements an independent public frontend flag, compatible release metadata and served-browser verification. Independent review and six actual Chromium/Faro SDK cases passed; hosted CI is still in progress. Backend export and alerts stay disabled for the first DEV browser launch. Public-source seeding, infrastructure readiness and real Grafana ingestion remain pending. [Operational sequence](https://github.com/alanlima/pawlocal/blob/5d2e98e7f9dc6187f4b3d2be608850f9058ecc7b/docs/hosted-telemetry-operations.md#frontend-first-development-rollout).
+
 ## Implementation delivery status
 
 As of 23 October 2026, these changes are reviewable. No monitoring enablement, AWS apply or model spending has occurred.
