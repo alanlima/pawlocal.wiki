@@ -103,11 +103,11 @@ P1 source population remains blocked on [#241 / DEC-013](https://github.com/alan
 
 ## Frontend-first connection
 
-The owner approved separating frontend and backend telemetry. [PR #257](https://github.com/alanlima/pawlocal/pull/257) implements an independent public frontend flag, compatible release metadata and served-browser verification. Independent review, six actual Chromium/Faro SDK cases and all 12 runnable hosted checks passed; #257 squash-merged as da53d7c. Backend export and alerts stay disabled for the first DEV browser launch. Public-source seeding, infrastructure readiness and real Grafana ingestion remain pending. [Operational sequence](https://github.com/alanlima/pawlocal/blob/da53d7cbe9b02dad56260709f735632577b68fb1/docs/hosted-telemetry-operations.md#frontend-first-development-rollout).
+The owner approved separating frontend and backend telemetry. [PR #257](https://github.com/alanlima/pawlocal/pull/257) implements an independent public frontend flag, compatible release metadata and served-browser verification. Independent review, six actual Chromium/Faro SDK cases and all 12 runnable hosted checks passed; #257 squash-merged as da53d7c. Backend export and alerts stay disabled for the first DEV browser launch. The exact independently reviewed [IAM plan39944624419](https://github.com/alanlima/pawlocal/actions/runs/39944624419) completed through Terraform: four public-key read/tag policy updates only. The [DEV plan39946246390](https://github.com/alanlima/pawlocal/actions/runs/39946246390) was cancelled before apply after exposing an unnecessary backend restart alongside five missing public settings. [PR #259](https://github.com/alanlima/pawlocal/pull/259) removes that incidental restart; independent review passed and hosted CI is running. A fresh plan must prove the live backend stays unchanged before public seeding and an enabled frontend release. Actual Grafana ingestion remains unverified. The owner closed #225; that status does not establish its pending live acceptance criteria. [Operational sequence](https://github.com/alanlima/pawlocal/blob/da53d7cbe9b02dad56260709f735632577b68fb1/docs/hosted-telemetry-operations.md#frontend-first-development-rollout).
 
 ## Implementation delivery status
 
-As of 23 October 2026, these changes are reviewable. No monitoring enablement, AWS apply or model spending has occurred.
+As of 23 October 2026, implementation and live acceptance remain separate. DEV Grafana folder/Faro setup and the exact approved public-key IAM update have completed. Browser/backend signal ingestion, alerts and incident automation are not live; no model spending is authorized by this status.
 
 | Change | Delivery | Live status |
 |---|---|---|
