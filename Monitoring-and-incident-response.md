@@ -96,12 +96,12 @@ As of 23 October 2026, these changes are reviewable. No monitoring enablement, A
 
 | Change | Delivery | Live status |
 |---|---|---|
-| Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Human feedback addressed; model selection pending |
-| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | YAML-driven revision passed 57 local configuration tests; revised CI and live setup pending |
+| Specifications and plan | [PR #232](https://github.com/alanlima/pawlocal/pull/232) | Squash-merged as c07b4dd after final independent review and owner approval |
+| Configuration reconciliation | [PR #233](https://github.com/alanlima/pawlocal/pull/233) | Further copy-only simplification and tag-access prerequisite underway; live setup pending |
 | Grafana folder/Faro provisioning | [PR #234](https://github.com/alanlima/pawlocal/pull/234) | Mock checks passed; disabled pending account setup |
-| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Receiver review/tests passed; follow-up IAM inventory fix and live setup pending |
+| Signed Lambda intake | [PR #235](https://github.com/alanlima/pawlocal/pull/235) | Receiver and IAM follow-up reviewed; updated CI and live setup pending |
 
-Direct telemetry (#225), dashboards/synthetic alert (#226), and agent workflow (#228) are in implementation. Development recovery (#229) and separately approved production work (#230/#231) remain outstanding. The configuration PR is being amended following owner review so approved YAML manifests determine its mappings without duplicated Python inventories.
+Dashboards and the managed synthetic journey are reviewable in [PR #236](https://github.com/alanlima/pawlocal/pull/236), with independent review and CI passed; live G1 remains pending. The agent workflow (#228) is in implementation. Direct telemetry (#225) and configuration #233 wait for the separately requested [tag-based public SSM access prerequisite #237](https://github.com/alanlima/pawlocal/issues/237). Reconciliation is being simplified to one approved YAML manifest: copy available values; warn and skip missing sources. Required build/release checks remain outside the synchronizer. Development recovery (#229) and separately approved production work (#230/#231) remain outstanding.
 
 The owner selected the existing shared stack https://alanlima.grafana.net/ and Free limits for all environments. Live read-only UI inspection shows a temporary trial with 10 days left; this is not approval to use paid features or trial-only allowances. The [instance details](https://grafana.com/orgs/alanlima/stacks/1880841/grafana) verify Australia, Grafana region `prod-au-southeast-1`, AWS region `ap-southeast-2`. The [OTLP details](https://grafana.com/orgs/alanlima/stacks/1880841/otlp-info) verify instance `1880841` and endpoint `https://otlp-gateway-prod-au-southeast-1.grafana.net/otlp`. Faro app endpoints, scoped credentials and live acceptance remain pending.
 
