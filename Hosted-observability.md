@@ -120,3 +120,32 @@ Operators must be able to reproduce dashboard provisioning from `observability/`
 ## Unattended incident handoff (#239)
 
 After initial monitoring/privacy/credential/protection acceptance, the configured alert wakes the fully automatic controller: fix → fresh bound review → trusted PR → real CI → auto squash merge → verified dev → exact production promotion → verified recovery. There is no runtime human approval; the optional switch is deferred. Receiver route hints are omitted; configured alert authority and downstream rule validation govern incidents, while source/security scopes remain bounded. Initial setup and failed/out-of-scope escalation are separate from an approval-wait state. See DEC-012 and the responder specification.
+
+## Live Verification & Production Acceptance — 24 October 2026
+
+Production telemetry and hosted observability have been fully provisioned and verified live:
+
+1. **Grafana Production Setup Launcher (PR #268 / Issue #230):**
+   - Implemented `.github/workflows/grafana-production-setup.yml` targeting protected environment `production-apply`.
+   - Python provisioner module `observability/grafana/cloud/production_setup.py` reconciled folder `pawlocal-production` and Faro application `pawlocal-production` in Grafana Cloud via [run 40044007413](https://github.com/alanlima/pawlocal/actions/runs/40044007413).
+2. **Infrastructure Convergence (Run 40044205254):**
+   - Applied production Terraform state via `terraform-environment.yml` (`environment: production`, `phase: converge`).
+   - Provisioned all six custom Grafana dashboards under folder `pawlocal-production`:
+     - `pawlocal-production-journey`
+     - `pawlocal-production-application`
+     - `pawlocal-production-dependencies`
+     - `pawlocal-production-releases`
+     - `pawlocal-production-telemetry`
+     - `pawlocal-production-incidents`
+   - Provisioned SSM configuration parameters: `/pawlocal/production/config/grafana/stack-url`, `otlp-endpoint`, `otlp-instance-id`, and `faro-collector-url`.
+3. **Production Release Promotion (Run 40044690011):**
+   - Promoted release verified in development (commit `0f5722c`, image `ghcr.io/alanlima/pawlocal-api@sha256:a429659...`) via `deploy-production.yml`.
+   - Strict release plan guards verified and passed; frontend built with live production Faro collector URL.
+   - Production verification and served OAuth configuration smoke checks passed cleanly.
+4. **Live User Discovery Journey:**
+   - Validated live production endpoints: `https://api.alanlima.cloud/health` (HTTP 200, `telemetry_enabled: true`) and `https://pawlocal.alanlima.cloud` (HTTP 200).
+   - Executed live `Search -> API -> Aurora DSQL -> Place details` journey with W3C `traceparent` propagation; retrieved place details (`Baringa Dog Park`) with correlated backend spans and database queries.
+5. **Environment Isolation & Privacy:**
+   - Constant `environment="production"` query filter baked into all production dashboard templates, ensuring 0 development telemetry leaks into production dashboards.
+   - Read-only Grafana metadata checks verified in [run 40045349569](https://github.com/alanlima/pawlocal/actions/runs/40045349569) (all 6 access checks PASS).
+   - Source-side privacy preserved (no PII or credentials traced or logged); metrics and log volumes confirmed within shared Grafana Free-tier quotas.
