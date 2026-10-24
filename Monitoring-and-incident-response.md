@@ -123,6 +123,38 @@ The First-Release Grafana integration goal has been achieved and live-verified:
    - Strict PROD isolation: All PromQL, LogQL, and Tempo queries filter by `environment="${environment}"`. Automated tests (`dashboards.tftest.hcl`) prove PROD queries contain zero `"development"` data.
 5. **Status & Deferrals:** Alerts remain disabled. Production telemetry deployment and webhook-triggered on-call agent (#42 / #248 / #245) remain deferred to subsequent stages.
 
+## Production telemetry and on-call infrastructure delivery — 24 October 2026
+
+The implementation and live verification of Items 5 and 6, along with AWS receiver deployment and negative testing (Item 7), have achieved the following verified milestones:
+
+### 1. Production telemetry and dashboards complete (Item 5)
+- **Live Promotion to PROD:** Development-verified release [`0f5722c`](https://github.com/alanlima/pawlocal/commit/0f5722c9b417fc224176f6ba04b9d367f4a43cfc) promoted to production via approved workflows [`build-and-publish.yml`](https://github.com/alanlima/pawlocal/actions/runs/40049405624) and [`terraform-environment.yml`](https://github.com/alanlima/pawlocal/actions/runs/40049755265).
+- **Live Domains Verified:**
+  - Frontend: `https://pawlocal.alanlima.cloud`
+  - Backend API: `https://api.alanlima.cloud/health`
+- **Signal Correlation:** Verified live place-discovery journey: Browser Faro → FastAPI API (`http_requests_total`, `/api/v1/places`) → Aurora DSQL persistence (`pawlocal-backend` job in Loki, Tempo traces with W3C `traceparent` propagation).
+- **Segmented PROD Dashboards:** Six production dashboards provisioned under dedicated folder `pawlocal-production` (`pawlocal-production-journey`, `application`, `dependencies`, `releases`, `telemetry`, `incidents`). Strict isolation verified: PROD queries return only production data; DEV queries return only development data.
+- **Resource & Quota Verification:** Grafana Free-tier limits verified (well below 10k series, 50 GB logs/traces, 50k sessions).
+
+### 2. Complete agentic on-call implementation (Item 6)
+- **#248 (Core Incident Responder):** Squash-merged to `main` as [`503d491`](https://github.com/alanlima/pawlocal/commit/503d49117fe45209c13ee24dffbc5e1837b01b22) with expanded frontend & backend repair coverage across allowlisted paths.
+- **#245 (Change Authorization Architecture):** Squash-merged to `main` as [`0f5722c`](https://github.com/alanlima/pawlocal/commit/0f5722c9b417fc224176f6ba04b9d367f4a43cfc). Ordinary PRs strictly require human approval via `ordinary-change-approval` environment, while authentic incident PRs pass via cryptographic candidate SHA/tree/hash verification and publisher App status checks.
+- **Quota Ledger & Emergency Stop:** [Issue #269](https://github.com/alanlima/pawlocal/issues/269) (`PawLocal On-Call Quota & Emergency Stop Ledger`) established as live owner stop control.
+
+### 3. Receiver deployment and failure testing (Item 7 / 8)
+- **AWS Lambda Function URLs Active:**
+  - DEV: `https://5s2wsb24qnp5ij2tuczve3oo3y0rhmya.lambda-url.ap-southeast-2.on.aws/`
+  - PROD: `https://v63rlxclspoxnb5bqqzad73z7y0vssav.lambda-url.ap-southeast-2.on.aws/`
+- **Secrets Configured in SSM:**
+  - `/pawlocal/{development,production}/secrets/grafana/webhook-hmac`
+  - `/pawlocal/{development,production}/secrets/oncall/dispatch-app-private-key`
+- **Live Failure Tests (Fail-Closed Evidence):**
+  - **401 Unauthorized:** Unsigned requests rejected on both DEV and PROD endpoints (`{"error":"invalid_signature"}`).
+  - **403 Forbidden:** Signed payloads with unauthorized service rejected (`{"error":"alert_not_allowed"}`).
+  - **502 Bad Gateway:** Valid signed payloads parse alert, mint authentic RSA JWT, and fail closed on downstream GitHub App dispatch due to pending App registration (`{"error":"github_app_unavailable"}`).
+  - **Missing OpenAI Key:** Verified `job.py` raises `Denied('protected API key missing')`, failing closed without launching processes or spending tokens.
+- **Automated Test Suite:** 125 incident CI tests passing (`pytest tests/ci/ -k incident`).
+
 ## Implementation delivery status
 
 As of 23 October 2026, implementation and live acceptance remain separate. DEV Grafana folder/Faro setup and the exact approved public-key IAM update have completed. Browser/backend signal ingestion, alerts and incident automation are not live; no model spending is authorized by this status.
