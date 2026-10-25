@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; a new alert and natural on-call response are being observed.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing and the dispatcher App started a fresh on-call attempt.
 
 ## Scenario
 
@@ -97,7 +97,7 @@ Rollback selects prior verified commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a
 
 Rollback workflow [40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) completed successfully, and its newest explicit verified deployment record binds the prior commit/image. Independent HTTP recovery and a fresh Normal alert were observed as recorded above.
 
-At **19:08:10 Brisbane**, the operator dispatched [second fault promotion 40179394832](https://github.com/alanlima/pawlocal/actions/runs/40179394832) using the same approved `fb9cbdf…` / `6cfe52…` commit/image pair. **Synthetic traffic remains stopped.** The affected endpoint will not be opened or reloaded during rollout. Before resuming bounded traffic, the operator will wait for completed production verification, the exact verified deployment payload and runtime health image identity.
+At **19:08:10 Brisbane**, the operator dispatched [second fault promotion 40179394832](https://github.com/alanlima/pawlocal/actions/runs/40179394832) using the same approved `fb9cbdf…` / `6cfe52…` commit/image pair. Synthetic traffic remained stopped throughout rollout, and the affected endpoint was not opened or reloaded during that interval. The operator waited for completed production verification, the exact verified deployment payload and runtime health image identity before resuming traffic (see attempt 2 below).
 
 ![Fresh Normal production alert before the second traffic generation](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/12-round2-normal-baseline.jpg)
 
@@ -113,19 +113,25 @@ Production run [40179394832](https://github.com/alanlima/pawlocal/actions/runs/4
 
 ![Normal rule immediately before round 2 traffic](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/14-round2-normal-before-traffic.jpg)
 
-At **19:17:53** (exact UTC 09:17:52.735689), bounded read-only traffic resumed at one request every three seconds, with a 60-minute maximum. The first request returned HTTP 500 immediately. A fresh Firing alert and natural on-call invocation are pending observation; the responder has not been manually dispatched.
+At **19:17:53** (exact UTC 09:17:52.735689), bounded read-only traffic resumed at one request every three seconds, with a 60-minute maximum. The first request returned HTTP 500 immediately. The real alert subsequently became Firing and naturally invoked the responder; it was not manually dispatched.
 
 | Attempt 2 event | Brisbane time | Evidence |
 |---|---|---|
 | Production workflow completed | 19:16:58 | Successful exact fault release. |
 | Runtime health checked | 19:17:17 | HTTP 200 on the fault image. |
 | Bounded traffic / first HTTP 500 | 19:17:53 | Fresh traffic generation after completed release verification. |
-| Alert Firing | Pending | Awaiting real monitor evaluation. |
+| Natural on-call workflow starts | 19:19:51 | [Run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), new [incident #399](https://github.com/alanlima/pawlocal/issues/399). |
+| Rule header and condition Firing observed | Approximately 19:20:10 | Actual evaluated rule state, captured below. Exact alert-generation onset pending record extraction. |
 | Fixer prompt / repair | Pending | No autonomous recovery claim yet. |
+
+![Actual evaluated production rule Firing during attempt 2](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/16-round2-rule-header-firing.jpg)
+
+At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). At this update, trusted preflight is running; fixer admission and recovery are not yet established.
 
 ## Follow-up
 
-Pending: fresh alert/on-call attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: attempt 2 admission and repair outcome, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
