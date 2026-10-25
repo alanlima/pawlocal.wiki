@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing, the responder published repair PR #400, and trusted automation squash merged it after passing CI. The repaired development release succeeded, and on-call automatically dispatched the exact repaired production release; practical production recovery is pending.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing, the responder published repair PR #400, and trusted automation squash merged it after passing CI. The repaired development release succeeded, and on-call automatically dispatched the exact repaired production release; the affected endpoint has now recovered under continuing traffic, while release completion and sustained recovery observation remain pending.
 
 ## Scenario
 
@@ -157,9 +157,18 @@ The repair removes the four-line intentional `hiking_area` exception guard. It a
 
 At **19:40:29**, on-call automatically dispatched [repaired production release 40181618456](https://github.com/alanlima/pawlocal/actions/runs/40181618456) on the repaired commit. The recorded actor is `github-actions[bot]`. The operator did not merge or promote the repair. The parent responder is now running Promote exact verified incident release. Production traffic still returns HTTP 500 while rollout proceeds; endpoint recovery and a fresh Normal alert remain pending.
 
+### Observed production application recovery under traffic
+
+The first successful affected-query response under continuing simulated traffic was **19:46:26** (exact UTC **09:46:25.730472**), after the last HTTP 500 at 19:46:22.604. This is **27m 16s after the fresh alert began**, or 28m 33s after round 2 traffic started. Traffic continued throughout rollout and remains active for recovery observation; no second operator rollback was used.
+
+![Affected query recovered while simulated traffic continues](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/21-round2-trigger-recovered-under-traffic.jpg)
+
+Independent controls at **19:47:45** confirmed health HTTP 200 on repaired image `aee16f…`, affected hiking-area query HTTP 200 (valid empty page, total 0), unfiltered discovery HTTP 200 (total 51), dog-park discovery HTTP 200 (total 17), and a real place-detail response HTTP 200 with matching ID. The production release is still publishing/verifying. At least five minutes of continuing successful traffic, actual evaluated rule Normal and completed release workflow are still required for the final practical outcome.
+
 ## Follow-up
 
-Pending: repaired production release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: repaired production release completion, at least five minutes of continuing healthy traffic, and final evaluated Normal alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
