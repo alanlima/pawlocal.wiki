@@ -1,11 +1,17 @@
-# Scenario Evidence
+# Drill evidence
 
-Short records of what was tested, what happened and the proof.
+One page per drill. Workflow attempts and screenshots belong inside that drill.
 
-| Test | Result |
-|---|---|
-| [Incident response — 25 October 2026](Incident-response-test-2026-10-25) | Automatic application repair worked. The alert query needed a manual correction. Resolved notifications were then ignored correctly. |
+## Planned
 
-For each new test, record: **scenario → expected result → actual result → evidence → remaining work**.
+| Drill | Date | Status |
+|---|---|---|
+| [02 — Next incident-response drill](Incident-drill-2026-10-25-02) | 25 October 2026 | Planned; scenario to be recorded |
 
-Publish safe screenshots and links. Keep sensitive raw evidence in the local archive.
+## Completed
+
+| Drill | Date | Result |
+|---|---|---|
+| [01 — Application recovery](Incident-response-test-2026-10-25) | 25 October 2026 | Automatic repair worked; alert query required a manual correction. Formal recovery remained unverified. |
+
+Use date + drill number to keep same-day tests separate. Each drill records **scenario, outcome, timeline, evidence and follow-up**. Keep sensitive raw evidence local.

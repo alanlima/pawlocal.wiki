@@ -2,12 +2,11 @@
 
 - [Home](Home)
 
-### Scenario Evidence
+### Drill evidence
 
-- [Evidence index](Scenario-Evidence)
-- [25 October incident test](Incident-response-test-2026-10-25)
-- [Recovery and monitoring correction](Incident-response-test-2026-10-25-Recovery)
-- [Failure scenarios and fixes](Incident-response-test-2026-10-25-Failures)
+- [All drills](Scenario-Evidence)
+- [02 — Planned drill](Incident-drill-2026-10-25-02)
+- [01 — Application recovery](Incident-response-test-2026-10-25)
 
 ### Plans and specifications
 

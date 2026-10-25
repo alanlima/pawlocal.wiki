@@ -1,11 +1,10 @@
 # PawLocal wiki
 
-## Test evidence
+## Drills
 
-- [Scenario Evidence](Scenario-Evidence) — index of test results.
-- [25 October incident test](Incident-response-test-2026-10-25) — outcome and attempts.
-- [Recovery timeline](Incident-response-test-2026-10-25-Recovery) — alert to successful requests.
-- [Failures and fixes](Incident-response-test-2026-10-25-Failures) — what failed, why, and remaining work.
+- [All drills and results](Scenario-Evidence)
+- [Next: Drill 02 — 25 October](Incident-drill-2026-10-25-02)
+- [Completed: Drill 01 — Application recovery](Incident-response-test-2026-10-25)
 
 ## Plans and specifications
 
@@ -13,4 +12,4 @@
 - [Hosted observability](Hosted-observability)
 - [Incident responder](Incident-responder)
 
-Plans describe intended behavior. Test evidence records observed results. The repository owns operating instructions.
+Plans describe intended behavior. Drill records show what happened.

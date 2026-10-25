@@ -1,6 +1,8 @@
-# Incident-response test — 25 October 2026
+# Drill 01 — Application recovery
 
-[Evidence index](Scenario-Evidence) · [Recovery timeline](Incident-response-test-2026-10-25-Recovery) · [Failures and fixes](Incident-response-test-2026-10-25-Failures)
+[All drills](Scenario-Evidence) · [Recovery timeline](Incident-response-test-2026-10-25-Recovery) · [Failures and fixes](Incident-response-test-2026-10-25-Failures)
+
+**Date:** 25 October 2026 · **Status:** Completed with manual intervention.
 
 ## Result
 
