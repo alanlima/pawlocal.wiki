@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "campaign_date": "2026-10-25",
+  "timezone": "Australia/Brisbane",
+  "scope": "Public summaries, source filenames and original safe screenshot provenance; not a raw operational archive",
+  "documents": [
+    {
+      "source_relative_path": "evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "6c5dd2f46e57ca0a2ba6793986bdb25f0fcd9820416a549a94c1a060d702c3da",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/development-alert-query-proposal.md",
+      "role": "Proposal or historical publication draft",
+      "sha256": "86c71e63a0d6aa0b1ce5c97156a48429cd6bbead3ce8c8f92ca16e11dfba1382",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "f26a58900c70683ca927339e42fe6c4751bfdae5c6f1444c9052acdc8595b16e",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/continuation-assessment.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "e29158c4c64e095c455024e1bf15f1447f89dda4e3145de2f12e470c1f708df2",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/development-recovery-blocker.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "7269da298fba2d9ed7b7541f7e46ecf259cfe63626e888b5a41c0e5db904bf5f",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "2ec7a6508922aca6368a00a7ace8af9c449793764b340197d83dadb38ec76083",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40158053059/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "a9df54cc97e663e0f60b66ab08b4a4c6caaed3afa12c189ace860f8a67d254ef",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40158053059/followup-20261025T0432Z.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "798ccb54c2c98115e99e1123de087e574672a3619a8fd773e57537bcc67026e4",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40158053059/notes.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "28c41162ed2d4f61ee2e2e5ee969ba24d5ce3791bb0f5e81004ed6ed2a53dba0",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40158053059/owner-revert-followup-notes.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "df76112cf5ac7a4acb880dfde36eb7f99a9b1213b357ce50ad0a56753ca00997",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40162944510/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "f4a57ef1395e05d1b7da3955da1a6d11b80dbec74678a6b56fe94b243e465715",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40162944510/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "b3bdd398abdbe7476f93951afd4d702076f388756c06ca10a9c08b323e113ae7",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40162944694/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "3b029de48025f746a596b80cfd9aef2d4de02638a4e2ce7ba60900bad8ccb3ae",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40162944694/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "6a4a7f8d2d153237ab5a6b68bcefdecc6b0ce377876092cad0c22ea6508fd0f0",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165073068/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "60ce8b7fe75eb6dc1bc2b30867d87e10b60015bfb2fbe5e901dc751e59ef3dd4",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165073068/independent-cancellation-review.md",
+      "role": "Independent review or review work product",
+      "sha256": "22b5d15531a636b58c305ed881bf442b990f0a44b0e2d8df7adc78da0f58b36b",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165073068/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "a34ae28519db397c3481e6ccf0f8605c6a3d7236248bbbe7de0426b5e48af087",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165073068/second-independent-cancellation-review.md",
+      "role": "Independent review or review work product",
+      "sha256": "2499a17dd2d7af7860e9e0d97477b20e3c71f900766c20903ef37f76f4197c23",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165287950/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "031b5736e6752315c10201326b81476a3b4c80c65c545a2028fef020ea2b6a54",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165287950/independent-evidence-audit.md",
+      "role": "Independent review or review work product",
+      "sha256": "a8a2a458130b5d6955487856072be0fa52008b793b206134bec3b04b5cfa798b",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165287950/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "79fc18989c5b9b7d4817252c84ca238a22d7aa2ce3b94301bb899d131b490bd2",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165287950/production-alert-query-proposal.md",
+      "role": "Proposal or historical publication draft",
+      "sha256": "aefb6dce855b27df11c673f85013841d14dfecff154077d3c2889cf6197c5cd0",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/notification-followup-40167180526/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "6e58d244f2c0d253c7111e48a4a8c6af8fbc6ab04f2151bacd443b9046cd5a0b",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/notification-followup-40167180526/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "796cb7140bfde67b0e962d43254689c5c2aeb652db1b58e6ca93c27199e4a5d1",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/notification-followup-40167180526/receiver-rollout-verification.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "f961c7eab546dd41478226b1db504d0037371ee1f28406200d61eb7bb98aba7d",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/notification-followup-40167180526/unsupported-remediation-review.md",
+      "role": "Independent review or review work product",
+      "sha256": "d03f7b077449d54ff722f32b2f3970e40118a952670ad431f03e3b0ccfc73e1d",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/production-query-correction-approved/change-record.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "5a55b8fe21f65306faaf4f088f70f09f392d73c77534f963eb98dc0b2937868e",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/production-query-correction-approved/independent-postchange-audit.md",
+      "role": "Independent review or review work product",
+      "sha256": "f306a781c29b75638c4f8ea341b0c6cb6365ca4b33a121da3d3903ff9f45a67f",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/production-query-correction-approved/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "2cd317f5a3c82a1bd35c22a9c7e04f2acf6a996114c21cf4e7f29ec4706b7029",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/production-query-correction-approved/monitor-evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "d11a1afc03d8a2f041695f7295047e0b6912cd3a63ca66511fed390c9b904868",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/resolved-noop-40167196341/evidence-report.md",
+      "role": "Scenario or campaign evidence report",
+      "sha256": "d43357b1ae194e127b21d5600859fd4b54fcfe008897c6dda8b8388ab5a5f903",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/rollout-379-40162273413/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "4597ff8a07ba2bfc290c5dcfb7205a45727367a3b667d155a4aec8eff1ece002",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/rollout-379-40162273413/platform-runtime-investigation.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "1d693c5e65a668fa6a48d2ba9c14e74189d6700fa3824543226ef52ec339a9cc",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/monitor/rollout-386-40164632573/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "7d31d6afbe6ef5c79a35722fd89ae69182e2e07ffa153c4c261a88d23b37df1c",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "fresh-attempt/orchestrator-notes.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "fe8f89c7b6702772d8ab0333da958ec821ab7846deb4e2df9f7167635f693785",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "guard-review-backlog-draft.md",
+      "role": "Independent review or review work product",
+      "sha256": "956933091975dc6b26c485ad9f0272a96a3337c51e428fd40a492fdc177cecb4",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "guard-toggle-implementation-draft.md",
+      "role": "Proposal or historical publication draft",
+      "sha256": "62db9e152b46ff10a1af5a24a30f663f43bfe8a4753b2783d0b4493a13cbfe42",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "monitor/fresh-generation-diagnosis.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "ef12cb324eea701b555357f0f59122c0ba180ed366c0b14a4a630b63dab52164",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "monitor/generation-guard-assessment.md",
+      "role": "Supporting diagnosis or change record",
+      "sha256": "b38fc29c6ceb01009e47a494ed1f86db85f8098e7d8c36ee060dbd2d385bb2e8",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "monitor/journal.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "3bb164b507ce295f127c72fdafe6592a5c5bd445b3183d4c36f0e6aeb45e3b76",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    },
+    {
+      "source_relative_path": "orchestrator-notes.md",
+      "role": "Chronology, decisions or follow-up notes",
+      "sha256": "e94f747502497c3cde91aaa99b86e9698f07a935bebb9a2953165fa8ee25ed39",
+      "publication": "summarized in dated Wiki pages; original retained locally"
+    }
+  ],
+  "published_images": [
+    {
+      "scenario": "E01",
+      "path": "images/evidence/2026-10-25/generation-rejection.jpg",
+      "source_relative_path": "screenshots/09-publication-generation-rejected.jpg",
+      "size_bytes": 186518,
+      "sha256": "e7f8d4128000d75170df2e9c71c90d1caa0adb9468b03c8662a720d49111ec6b",
+      "transformation": "none; original bytes copied after visual privacy review"
+    },
+    {
+      "scenario": "E05",
+      "path": "images/evidence/2026-10-25/bot-startup-failure.png",
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40162944510/02-fixer-action-input-failure.png",
+      "size_bytes": 179804,
+      "sha256": "b22df4ab09ea956149d0344cd31706426e3a7b098cb533ff8a09540964c4c676",
+      "transformation": "none; original bytes copied after visual privacy review"
+    },
+    {
+      "scenario": "E06",
+      "path": "images/evidence/2026-10-25/owner-cancelled-run.png",
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165073068/05-terminal-cancelled.png",
+      "size_bytes": 230845,
+      "sha256": "bbc495f51869350f79962911d98e83f4ec796a9a338a7fe4c976a725ce5c9ca1",
+      "transformation": "none; original bytes copied after visual privacy review"
+    },
+    {
+      "scenario": "E07",
+      "path": "images/evidence/2026-10-25/pr392-merged.png",
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165287950/06-pr392-merged.png",
+      "size_bytes": 182933,
+      "sha256": "07bb569e50dbee7f811e1bb6d2eef87440b6aa271b776cdb66590613f10113db",
+      "transformation": "none; original bytes copied after visual privacy review"
+    },
+    {
+      "scenario": "E07",
+      "path": "images/evidence/2026-10-25/application-controller-success.png",
+      "source_relative_path": "fresh-attempt/monitor/new-attempt-40165287950/16-controller-success.png",
+      "size_bytes": 194910,
+      "sha256": "c94bdc87c155991e3f73a7ebc9190d3da3d4b587bad0844936c732cb630ec6b5",
+      "transformation": "none; original bytes copied after visual privacy review"
+    }
+  ],
+  "not_published": [
+    "Raw telemetry, credentials and operational logs",
+    "Private Grafana screenshots, endpoints and infrastructure identifiers",
+    "Machine-specific local paths or unexecuted proposal payloads"
+  ],
+  "supplemental_record_families": [
+    "PR386 one-time recovery proposals, execution/readback and ordinary authorization probe records",
+    "Scenario artifacts, selected execution logs, approval record and SHA256 manifests"
+  ],
+  "retention_note": "GitHub Actions logs/artifacts are retention-bound; Wiki images are copied originals."
+}

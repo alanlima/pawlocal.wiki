@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "campaign_date": "2026-10-25",
+  "timezone": "Australia/Brisbane",
+  "record_kind": "sanitized transcription of observed source records, not raw telemetry",
+  "application_repair": {
+    "controller_run": 40165287950,
+    "issue": 390,
+    "pr": 392,
+    "candidate_ci": 40165940090,
+    "merged_sha": "e61322b4fcceff421957450a0c67c85256cbe961",
+    "dev_producer": 40166007396,
+    "prod_producer": 40166598515,
+    "alert_fired_utc": "2026-10-25T05:21:10Z",
+    "fixer_process_prompt_utc": "2026-10-25T05:27:56.2953802Z",
+    "first_http200_utc": "2026-10-25T05:50:02.995271Z",
+    "application_alert_clear_utc": "2026-10-25T05:52:10Z",
+    "formal_outcome": "RELEASE_COMPLETED_UNVERIFIED",
+    "enforcement_enabled": false
+  },
+  "monitoring_correction": {
+    "intervention": "explicitly owner-approved manual production query A change",
+    "saved_utc": "2026-10-25T07:16:03Z",
+    "history_normal_utc": "2026-10-25T07:16:14.135Z",
+    "history_reason": "Updated",
+    "later_observed_rule_state": "Normal",
+    "later_observed_value": 0,
+    "missing_all_matching_telemetry_behavior": "NoData preserved",
+    "natural_resolved_delivery_utc": "2026-10-25T07:17:49Z",
+    "receiver_event_utc": "2026-10-25T07:17:49.379Z",
+    "receiver_outcome": "resolved_ignored",
+    "firing_records": 0,
+    "direct_wire_http_status": null,
+    "correlation_limit": "Time/environment/outcome correlate; no shared notification identifier or captured response code."
+  },
+  "final_window": {
+    "github_start_utc": "2026-10-25T07:20:29.3122668Z",
+    "github_end_utc": "2026-10-25T07:20:31.0101811Z",
+    "newest_incident_run": 40167196341,
+    "newest_run_created_utc": "2026-10-25T05:54:09Z",
+    "new_incident_run_observed": false,
+    "existing_user_requests": 180,
+    "non200": 0,
+    "traffic_start_utc": "2026-10-25T07:14:05.581610Z",
+    "traffic_end_utc": "2026-10-25T07:20:30.482081Z",
+    "maximum_logged_gap_seconds": 2.277544
+  },
+  "limitations": [
+    "Owner-approved manual monitoring correction is distinct from automatic application repair.",
+    "Disabled checks and zero-length recovery receipts are not retrospective passed policy certification.",
+    "Observation is bounded; no perpetual uptime guarantee.",
+    "Provider-side first receipt, original Lambda ingress and direct AWS code-hash readback were not established."
+  ]
+}
