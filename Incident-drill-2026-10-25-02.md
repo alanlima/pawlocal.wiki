@@ -4,7 +4,45 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** Drill complete: practical production recovery observed after automatic repair, CI, squash merge and DEV/PROD release. Attempt 2 recorded 103 consecutive valid HTTP 200 responses over 5m 21s, with the real alert Normal under continuing traffic. Traffic is stopped. **Formal incident outcome remains `RELEASE_COMPLETED_UNVERIFIED`** because enforcement is disabled; incident #399 remains open. Attempt 1 and its operator rollback are retained below.
+**Status:** Drill complete: practical backend production recovery observed after automatic repair, CI, squash merge and DEV/PROD release. Attempt 2 recorded 103 consecutive valid HTTP 200 responses over 5m 21s, with the real alert Normal under continuing traffic. Traffic is stopped. The outage-time evidence is backend API traffic; the frontend journey below was captured only after recovery, and no frontend outage-to-recovery transition was captured. **Formal incident outcome remains `RELEASE_COMPLETED_UNVERIFIED`** because enforcement is disabled; incident #399 remains open. Attempt 1 and its operator rollback are retained below.
+
+## Frontend user journey — post-recovery follow-up
+
+**POST-RECOVERY FOLLOW-UP: approximately 19:59 Brisbane on 25 October 2026.** These are genuine production frontend screenshots from navigation through [PawLocal Explore](https://pawlocal.alanlima.cloud/), after the incident had recovered and simulated traffic had stopped. They show the healthy experience at that later time; they are not outage-time screenshots.
+
+**Historical evidence gap:** the original drill generated direct API traffic. The frontend outage/error state was **not captured**. The recorded API HTTP 500 → 200 transition remains valid backend evidence, but does not prove a frontend error → healthy transition. The healthy Hiking empty state below must not be presented as the incident error.
+
+### 1. Open Explore
+
+The operator loaded the production frontend and saw **51 places** with category controls and place cards.
+
+![Post-recovery frontend Explore shows 51 places](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/27-frontend-explore-after-recovery.jpg)
+
+### 2. Click Hiking
+
+Clicking **Hiking** displayed **0 results**, the normal “No spots on this search” empty state, and **Clear all filters**. This is the healthy catalogue baseline for the category, consistent with the recovered API returning a valid empty page. It is not an error screen.
+
+![Post-recovery Hiking filter shows the healthy empty state](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/28-frontend-hiking-empty-state-after-recovery.jpg)
+
+### 3. Clear filters and click Dog parks
+
+The operator clicked **Clear all filters**, then **Dog parks**. The frontend displayed **17 results**, including Baringa Dog Park.
+
+![Post-recovery Dog parks filter shows 17 results](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/29-frontend-dog-parks-after-recovery.jpg)
+
+### 4. Open a place card
+
+Clicking the **Baringa Dog Park** card opened its real frontend place-detail page, showing the place name, description, dog-access information and other page controls.
+
+![Post-recovery Baringa Dog Park detail opened through its card](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/30-frontend-place-detail-after-recovery.jpg)
+
+### 5. Return and search by name
+
+The operator clicked **All places** to return, entered **Baringa** in the search form, and clicked **Search places**. The frontend displayed **1 result**, Baringa Dog Park (with Dog parks selected as shown).
+
+![Post-recovery frontend name search returns Baringa Dog Park](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/31-frontend-name-search-after-recovery.jpg)
+
+The five screenshots were captured through frontend controls, without opening direct API pages. No new fault, deployment or application change was introduced for this follow-up.
 
 ## Scenario
 
@@ -20,7 +58,7 @@ The existing DEC-017 / #375 setting is **incident enforcement disabled**. This d
 
 **Attempt 2:** the real alert naturally invoked on-call; the fixer produced PR #400; external required CI passed; trusted automation squash merged and promoted the repaired release through DEV and PROD. The affected production query recovered at 19:46:26, **27m 16s after alert onset**. Independent controls confirmed the repaired image and healthy discovery/detail. Continued traffic recorded **103 consecutive valid HTTP 200s over 320.95 seconds**, then stopped at 19:51:47. No operator merge, repair promotion or second rollback was needed.
 
-The practical chain succeeded. The workflow formally recorded `RELEASE_COMPLETED_UNVERIFIED`, and disabled quota/review/recovery policies are not proven by this drill.
+The practical backend incident-response chain succeeded. The separately captured frontend journey above establishes healthy post-recovery navigation only; no frontend outage/error state or frontend error-to-healthy transition was captured. The workflow formally recorded `RELEASE_COMPLETED_UNVERIFIED`, and disabled quota/review/recovery policies are not proven by this drill.
 
 ## Why Attempt 1 failed
 
@@ -36,9 +74,9 @@ This was a **race between alert admission and release verification**, rather tha
 
 The operator then rolled back. For Attempt 2, simulated traffic remained paused until the production workflow had completed, its verified deployment record existed, and runtime health matched the selected image. Only then did traffic create a fresh alert. **This sequencing avoided the race; it did not fix the controller.** The remaining gap is that admission cannot wait for an in-progress release to publish its verified record.
 
-## Recovery times
+## Backend recovery times
 
-All displayed times use Brisbane and are rounded to seconds. Attempts are measured separately.
+All displayed times use Brisbane and are rounded to seconds. Attempts are measured separately. HTTP recovery and sample counts below are direct API measurements, not browser-journey timings.
 
 | Attempt 1 measure | Start | End | Duration | Meaning |
 |---|---|---|---|---|
@@ -102,9 +140,7 @@ Development verified commit `fb9cbdf16c605e605c720587b7b55827c3ea6cbc` with immu
 
 ### Affected request and real on-call response
 
-![Affected production query returned an application error](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/06-production-trigger-500.jpg)
-
-The browser shows the generic public error response; the traffic recorder independently recorded HTTP 500.
+The traffic recorder independently measured HTTP 500 on the affected API query. This was backend traffic, not captured frontend navigation or a frontend error screen.
 
 ![Natural on-call attempt failed before fixer admission](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/08-oncall-preflight-failed.jpg)
 
@@ -116,9 +152,7 @@ A successful release workflow is distinct from successful recovery of the intent
 
 ### Operator rollback observed healthy
 
-![Affected query succeeds after operator rollback](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/10-rollback-trigger-healthy.jpg)
-
-The same filtered query returns a valid empty page after rollback. Independent health identifies the prior known-good image. Normal alert observation accompanies the successful HTTP controls; alert clearance alone is insufficient evidence.
+The backend measurement of the same filtered API query returned a valid empty page after rollback. Independent health identifies the prior known-good image. Normal alert observation accompanies the successful HTTP controls; alert clearance alone is insufficient evidence.
 
 ## Recovery and next attempt
 
@@ -190,11 +224,9 @@ The repair removes the four-line intentional `hiking_area` exception guard. It a
 
 At **19:40:29**, on-call automatically dispatched [repaired production release 40181618456](https://github.com/alanlima/pawlocal/actions/runs/40181618456) on the repaired commit. The recorded actor is `github-actions[bot]`. The operator did not merge or promote the repair. The parent responder then waited at Promote exact verified incident release. Traffic still returned HTTP 500 during this rollout stage; recovery followed as recorded below.
 
-### Observed production application recovery under traffic
+### Observed backend production recovery under API traffic
 
 The first successful affected-query response under continuing simulated traffic was **19:46:26** (exact UTC **09:46:25.730472**), after the last HTTP 500 at 19:46:22.604. This is **27m 16s after the fresh alert began**, or 28m 33s after round 2 traffic started. Traffic continued throughout rollout and for more than five minutes after recovery, then stopped cleanly; no second operator rollback was used.
-
-![Affected query recovered while simulated traffic continues](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/21-round2-trigger-recovered-under-traffic.jpg)
 
 Independent controls at **19:47:45** confirmed health HTTP 200 on repaired image `aee16f…`, affected hiking-area query HTTP 200 (valid empty page, total 0), unfiltered discovery HTTP 200 (total 51), dog-park discovery HTTP 200 (total 17), and a real place-detail response HTTP 200 with matching ID. At that point the release was still publishing/verifying. It subsequently completed, the actual evaluated alert returned to Normal, and continuing traffic established the practical stable window below.
 
@@ -220,4 +252,6 @@ The observed drill is finished and simulated traffic is stopped. Final independe
 
 ![Completed automatic on-call workflow](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/24-round2-oncall-workflow-completed.jpg)
 
-Remaining limitations: incident #399 is open with formal outcome `RELEASE_COMPLETED_UNVERIFIED`; enforcement-disabled policies were skipped; the release-record admission race and accumulated regression-test preservation need follow-up. First incident #398 remains as the failed-attempt audit record. This page does not close either incident or claim machine-verified recovery.
+For a future drill, drive traffic through the frontend browser journey—load Explore, filter/search, open a card and view detail—and capture the UI before, during and after the incident. Direct API address-bar pages cannot substitute for that user-navigation evidence. This follow-up did not reinject the fault or recreate the historical error screen.
+
+Remaining limitations: no outage-time frontend error state was captured; incident #399 is open with formal outcome `RELEASE_COMPLETED_UNVERIFIED`; enforcement-disabled policies were skipped; the release-record admission race and accumulated regression-test preservation need follow-up. First incident #398 remains as the failed-attempt audit record. This page does not close either incident or claim machine-verified recovery.
