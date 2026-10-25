@@ -8,37 +8,37 @@
 
 ## Frontend user journey — post-recovery follow-up
 
-**POST-RECOVERY FOLLOW-UP: approximately 19:59 Brisbane on 25 October 2026.** These are genuine production frontend screenshots from navigation through [PawLocal Explore](https://pawlocal.alanlima.cloud/), after the incident had recovered and simulated traffic had stopped. They show the healthy experience at that later time; they are not outage-time screenshots.
+**POST-RECOVERY FOLLOW-UP: 19:58:58–19:59:48 Brisbane on 25 October 2026.** These are genuine production frontend screenshots from navigation through [PawLocal Explore](https://pawlocal.alanlima.cloud/), after the incident had recovered and simulated traffic had stopped. They show the healthy experience at that later time; they are not outage-time screenshots.
 
 **Historical evidence gap:** the original drill generated direct API traffic. The frontend outage/error state was **not captured**. The recorded API HTTP 500 → 200 transition remains valid backend evidence, but does not prove a frontend error → healthy transition. The healthy Hiking empty state below must not be presented as the incident error.
 
 ### 1. Open Explore
 
-The operator loaded the production frontend and saw **51 places** with category controls and place cards.
+At **19:58:58**, the operator loaded the production frontend and saw **51 places** with category controls and place cards.
 
 ![Post-recovery frontend Explore shows 51 places](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/27-frontend-explore-after-recovery.jpg)
 
 ### 2. Click Hiking
 
-Clicking **Hiking** displayed **0 results**, the normal “No spots on this search” empty state, and **Clear all filters**. This is the healthy catalogue baseline for the category, consistent with the recovered API returning a valid empty page. It is not an error screen.
+At **19:59:04**, clicking **Hiking** displayed **0 results**, the normal “No spots on this search” empty state, and **Clear all filters**. This is the healthy catalogue baseline for the category, consistent with the recovered API returning a valid empty page. It is not an error screen.
 
 ![Post-recovery Hiking filter shows the healthy empty state](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/28-frontend-hiking-empty-state-after-recovery.jpg)
 
 ### 3. Clear filters and click Dog parks
 
-The operator clicked **Clear all filters**, then **Dog parks**. The frontend displayed **17 results**, including Baringa Dog Park.
+At **19:59:18**, the operator clicked **Clear all filters**, then **Dog parks**. The frontend displayed **17 results**, including Baringa Dog Park.
 
 ![Post-recovery Dog parks filter shows 17 results](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/29-frontend-dog-parks-after-recovery.jpg)
 
 ### 4. Open a place card
 
-Clicking the **Baringa Dog Park** card opened its real frontend place-detail page, showing the place name, description, dog-access information and other page controls.
+At **19:59:30**, clicking the **Baringa Dog Park** card opened its real frontend place-detail page, showing the place name, description, dog-access information and other page controls.
 
 ![Post-recovery Baringa Dog Park detail opened through its card](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/30-frontend-place-detail-after-recovery.jpg)
 
 ### 5. Return and search by name
 
-The operator clicked **All places** to return, entered **Baringa** in the search form, and clicked **Search places**. The frontend displayed **1 result**, Baringa Dog Park (with Dog parks selected as shown).
+At **19:59:48**, the operator clicked **All places** to return, entered **Baringa** in the search form, and clicked **Search places**. The frontend displayed **1 result**, Baringa Dog Park (with Dog parks selected as shown).
 
 ![Post-recovery frontend name search returns Baringa Dog Park](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/31-frontend-name-search-after-recovery.jpg)
 
