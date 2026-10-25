@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing, the responder published repair PR #400, and trusted automation squash merged it after passing CI. Development recovery/release is now in progress.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing, the responder published repair PR #400, and trusted automation squash merged it after passing CI. The repaired development release succeeded, and on-call automatically dispatched the exact repaired production release; practical production recovery is pending.
 
 ## Scenario
 
@@ -149,9 +149,18 @@ The repair removes the four-line intentional `hiking_area` exception guard. It a
 | Automatic squash merge | 19:30:22 | 11m 12s |
 | Verified development and production recovery | Pending | Pending |
 
+### Verified development and automatic production promotion
+
+[Repaired development run 40180921838](https://github.com/alanlima/pawlocal/actions/runs/40180921838) completed successfully. Its verified deployment binds commit `8895b99a549ee0db134cec69bd681618f8db46d7` to immutable backend image `ghcr.io/alanlima/pawlocal-api@sha256:aee16fdec692955ddd10b6451a97b70b874bbfe7ed36d7b84fdde7ececcbc8eb`.
+
+![Repaired development release verified](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/20-round2-repair-development-verified.jpg)
+
+At **19:40:29**, on-call automatically dispatched [repaired production release 40181618456](https://github.com/alanlima/pawlocal/actions/runs/40181618456) on the repaired commit. The recorded actor is `github-actions[bot]`. The operator did not merge or promote the repair. The parent responder is now running Promote exact verified incident release. Production traffic still returns HTTP 500 while rollout proceeds; endpoint recovery and a fresh Normal alert remain pending.
+
 ## Follow-up
 
-Pending: repaired development/production releases, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: repaired production release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
