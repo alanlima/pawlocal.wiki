@@ -1,59 +1,91 @@
 # Application release rollback — steps and evidence
 
-**Scope:** Operator rollback of an application release in the existing production environment. This page records the active GitHub Actions path and a successful execution from [drill 02](Incident-drill-2026-10-25-02). Checked 25 October 2026. It does not authorize a new deployment or infrastructure change.
+Restore an earlier verified application release using **[Actions → Release · Roll back production](https://github.com/alanlima/pawlocal/actions/workflows/release-rollback-production.yml)**. The operator chooses a release strategy; the workflow resolves the commit and immutable backend image together. No SHA or image digest input is required.
 
-**Action to trigger:** [Release · Promote verified release to production](https://github.com/alanlima/pawlocal/actions/workflows/deploy-production.yml), file `.github/workflows/deploy-production.yml`, dispatched from `main` with a previously verified commit/image pair. There is no separate active rollback button. `rollback-development.yml` is retired; `fullstack-release.yml` deploys the current main revision and is not a historical development rollback selector.
+This page covers production application versions. Database/schema/data restoration and infrastructure recovery remain separate under [issue #44](https://github.com/alanlima/pawlocal/issues/44). The retired `rollback-development.yml` does nothing and must not be used for recovery.
 
-Before execution, confirm schema compatibility, the current deployment outcome, the selected verified release pair, and the applicable owner authorization. If the previous application cannot read the current schema, stop and use the separate recovery decision under [issue #44](https://github.com/alanlima/pawlocal/issues/44). Do not roll back data or Terraform state manually.
+## Choose and preview a release
 
-**Verified operator rollback:** [run 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) restored the prior development-verified application release. GitHub run status, its explicit deployment payload and deployment status history were rechecked on 25 October 2026. This was Attempt 1 recovery, separate from Attempt 2's autonomous repair.
+1. Open the action above and click **Run workflow**. Keep **Use workflow from: main**.
+2. Choose **Previous verified production release** for the most recent earlier distinct commit/image pair. Repeated deployments of the current pair are ignored. Alternatively choose **Specific production deployment** and enter one historical production deployment ID.
+3. Enter a reason, preferably with the incident or issue link.
+4. Select **Resolve and show the target without deploying** for a preview, then click **Run workflow**. The resolver has read-only GitHub access and this mode skips the deployment pipeline.
+5. Read the **Production rollback selection** summary. It identifies **From** (currently running deployment) and **To** (the historical release to restore), their dates and original verification runs. Resolved commit/image details are available for auditing.
 
-## Rollback steps and exact release selection
+![Actual rollback dispatch form](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/02-action-form.jpg)
 
-1. Stop further promotion after the responder escalates. Reconcile any in-flight deployment before dispatching recovery; do not cancel an in-flight Terraform apply blindly. Attempt 1's fault production run had completed at 18:58:44 before rollback was dispatched.
-2. Identify a successful verified development deployment and take its commit and immutable backend image together. The selected [development run 40167867487](https://github.com/alanlima/pawlocal/actions/runs/40167867487) recorded commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a` and image `ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737`. [Prior production run 40168435238](https://github.com/alanlima/pawlocal/actions/runs/40168435238) had also successfully served that release.
-3. In **Actions → Release · Promote verified release to production → Run workflow**, select `main`, set `release_commit` to that full SHA and `backend_image` to that exact image reference. For this ordinary operator route, leave the optional `expected_workflow_sha` empty. Preserve the applicable authorization and exact-plan approval requirements. The retired `rollback-development.yml` is a no-op and is not this production rollback path.
-4. The production workflow validates the historical development pair, plans and applies through the production Terraform state, builds the selected source's frontend with production configuration, publishes it, verifies the served release and records an explicit production deployment. Review actual plan scope: strict release-plan enforcement was disabled under the documented MVP exception, so a successful run does not prove that guard was enforced.
-5. Check the **affected frontend filter**, other discovery categories and a real place detail; independently verify runtime image identity and the originally failing API query. Confirm a fresh alert evaluation, recording whether traffic continued. Keep database/schema recovery separate from application version rollback.
+**A preview does not reserve a target across dispatches.** Each run resolves current history again. To pin the historical release you inspected, choose **Specific production deployment** for execution and use the preview's To deployment ID. Within the execution run, the selected current deployment and target are revalidated under the shared production lifecycle lock; a stale current deployment stops the run before release mutation.
 
-The corresponding CLI form is recorded for reproducibility; **it was not dispatched again for this evidence follow-up**:
+## Execute and verify
+
+1. Confirm the selected version remains compatible with the current database schema, and reconcile any in-flight or uncertain deployment first. Never blindly cancel a Terraform apply.
+2. Dispatch again with the intended choice and reason, leaving the preview checkbox **unchecked**. This executes a production rollback through the existing production pipeline and applicable authorization/Environment requirements.
+3. Watch resolution, locked revalidation, verified-development eligibility, configuration reconciliation, Terraform plan, exact saved-plan apply, frontend publication and production verification.
+4. The rollback-only strict guard must pass before the saved plan is transferred/applied. It permits the existing application deployment and approved local packaging changes, and rejects unrelated infrastructure changes. The older generic summary may still say its shared MVP ownership enforcement was skipped; the separate **Reject unrelated infrastructure changes in a rollback** step must show success. Do not bypass a failed guard.
+5. Require the complete workflow to succeed. Verify `/health` reports the selected image, then use the real production frontend: **Explore → Hiking**, clear filters, select **Dog parks**, open a real place card and check its detail. Also check the originally affected journey and fresh alert state when performing incident recovery.
+6. Inspect the new successful deployment record. It retains normal release verification and adds `operation=rollback`, `rollback_from_deployment_id`, `rollback_to_deployment_id` and `rollback_reason`. Failure before verification must not be described as a successful rollback.
+
+**From and To are historical references, not records to overwrite.** A successful rollback creates a new current deployment. From is used to reject a stale execution; To supplies the original verified commit/image. The new record links both, along with its own run and verification evidence.
+
+For CLI use, the same no-hash default preview is:
 
 ```powershell
-gh workflow run deploy-production.yml --repo alanlima/pawlocal --ref main `
-  -f release_commit=6d2406484f3d8bb1b84bdec32934ebb76dc4a33a `
-  -f backend_image=ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737
+gh workflow run release-rollback-production.yml --repo alanlima/pawlocal --ref main `
+  -f target='Previous verified production release' `
+  -f reason='Investigate incident: include its link here' `
+  -F preview_only=true
 ```
 
-## Evidence that the rollback worked
+For execution, use `-F preview_only=false`. A specific selection additionally uses `-f target='Specific production deployment' -f deployment_id=<verified-production-deployment-id>`.
 
-| Evidence | Observed result |
-|---|---|
-| Rollback workflow | Dispatched 18:59:00; completed successfully 19:07:06 Brisbane. Exact-plan apply and production frontend publication/verification jobs succeeded. |
-| [Explicit production deployment 7310994347](https://api.github.com/repos/alanlima/pawlocal/deployments/7310994347) | Created 19:07:02; `evidence_validated=true`; selected commit `6d240648…`; selected and running image digest both `sha256:9ae308…`. |
-| [Deployment status history](https://api.github.com/repos/alanlima/pawlocal/deployments/7310994347/statuses) | `success` at 19:07:02, later `inactive` at 19:16:56 when Attempt 2 superseded it. Inactive does not erase historical successful verification. |
-| Production frontend artifact | `sha256:609f50ae51af4725b82e96f363e8ded0b817d171b2122ebcda6cb97d31f3e391`, matching the prior successful production release. |
-| Deployment verification | Frontend/API health both true; database-query smoke `valid_place_page`; migration `dsql_0001_initial`. |
-| Independent checks at 19:05:06 | `/health` HTTP 200 on the selected prior digest; Hiking API HTTP 200, total 0; unfiltered discovery HTTP 200, total 51. |
-| Alert readback | Fresh Normal observed approximately 19:05:10. Traffic had already stopped; no sustained rollback traffic window was captured. |
+## Eligibility and implementation boundaries
 
-**Run-title caveat:** the rollback run title and source SHA show `fb9cbdf…`, the `main` workflow revision at dispatch. The selected application commit is `6d240648…` in the explicit deployment payload. Do not use the run title as the restored application version.
+Trusted deployment records must bind the selected commit/image to successful production and matching development evidence, the exact original workflow run/attempt, valid schemas/digests and successful health/database checks. Historical `inactive` status alone does not erase prior success. An incomplete/failed/unknown newest production record blocks the operation; it is not silently replaced by an older success. History lookups are bounded to 1,000 production records, and missing/uncertain evidence requires reconciliation.
 
-## Frontend screenshot follow-up
+**Verified means the recorded checks passed; it does not prove every user journey healthy.** Drill 02's deliberate Hiking fault passed the older unfiltered release smoke, so it appeared as the previous verified release in the initial preview. It was not deployed during this acceptance test. Preview first and use a known healthy specific deployment when needed.
 
-Fresh production frontend checks were captured at approximately **20:21–20:24 Brisbane**, after Attempt 2 had already superseded the operator rollback. These screenshots prove the later healthy frontend experience only; they do not establish a browser transition during the historical rollback. The original rollback is established by the workflow, deployment payload and contemporaneous API controls above. No new fault or rollback was introduced for these captures.
+The backend uses the recorded immutable image. The frontend is rebuilt from selected source using current trusted tooling and reconciled production configuration; this is not a stored-archive restore guarantee. Neither database content nor schema is rolled back.
 
-1. Open [production Explore](https://pawlocal.alanlima.cloud/), then click **Hiking**. The frontend returns the normal **0 places / No spots on this search** empty state, consistent with the category's healthy baseline. This is not the outage error screen.
+The action reuses `deploy-production.yml` and its lifecycle lock. Rollback history verification lives in `ops/release_evidence.py`; `ops/rollback-production.py` owns selection, summary and stale binding. `ops/incident-response/admission.py` remains exclusive to incident response. Its only rollback compatibility requirement is recognising the trusted rollback workflow as a production deployment producer, so a later incident can validate production after an operator rollback. It does not select or trigger rollbacks. The manual action has no incident admission/quota/control/policy-switch dependency. Manual rollback accepts either explicitly boolean telemetry mode; incident admission retains its enabled-only requirement.
 
-![Later frontend follow-up: Hiking is a healthy empty state](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/34-rollback-followup-hiking.jpg)
+Canonical implementation contracts: [Actions guide](https://github.com/alanlima/pawlocal/blob/main/docs/github-actions.md), [issue #404](https://github.com/alanlima/pawlocal/issues/404), [PR #405](https://github.com/alanlima/pawlocal/pull/405), [neutral rollback validator PR #406](https://github.com/alanlima/pawlocal/pull/406), and [incident ownership correction PR #407](https://github.com/alanlima/pawlocal/pull/407).
 
-2. Click **Clear all filters**, then **Dog parks**. The frontend shows **17 places**, including Baringa Dog Park.
+## Live acceptance — 25 October 2026
 
-![Later frontend follow-up: Dog parks returns 17 places](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/35-rollback-followup-dog-parks.jpg)
+Both choices completed an actual production rollback, with no production fault injection. The final deployment restores the same repaired application release that was running before this test. Times below are UTC; Brisbane is UTC+10.
 
-3. Open **Baringa Dog Park** from its card. The real place-detail page shows its name, address, description and dog-access information.
+| Test | Run | From → historical To | Outcome |
+|---|---|---|---|
+| Default preview | [40187013033](https://github.com/alanlima/pawlocal/actions/runs/40187013033) | 7311410745 → 7311089976 | Successful read-only resolution; deployment skipped. This selected Drill 02's intentional fault, so it was not executed. |
+| Specific healthy historical deployment | [40187107726](https://github.com/alanlima/pawlocal/actions/runs/40187107726) | 7311410745 → 7309529404 | Success; new production deployment **7312232445**, created 11:09:12 UTC. |
+| Default preview after the first rollback | [40188165314](https://github.com/alanlima/pawlocal/actions/runs/40188165314) | 7312232445 → 7311410745 | Success; deployment skipped; selected the initial repaired release. |
+| Default execution returning to initial repaired release | [40188207836](https://github.com/alanlima/pawlocal/actions/runs/40188207836) | 7312232445 → 7311410745 | Success at 11:25:20 UTC; new production deployment **7312403808** created 11:25:16 UTC. |
 
-![Later frontend follow-up: Baringa Dog Park detail](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/36-rollback-followup-place-detail.jpg)
+After the admission correction merged, [final-head read-only run 40189099934](https://github.com/alanlima/pawlocal/actions/runs/40189099934) succeeded on `803886f732fa36a36427684d3448b77f590eb8db`, resolving From **7312403808** to specific historical To **7309529404**. Deployment was skipped. PR #407 changed no rollback workflow or neutral verification logic; its reviewed compatibility tests confirmed subsequent incident admission recognises rollback-produced production records.
 
-The [earlier five-step frontend follow-up](Incident-drill-2026-10-25-02#frontend-user-journey--post-recovery-follow-up) also records name search. Neither screenshot set fills the historical outage-to-recovery browser evidence gap. Application rollback does not prove DSQL data/schema restore, infrastructure recovery or disabled incident-policy enforcement.
+Both execution runs passed the rollback-only strict plan guard. Each plan replaced one `aws_lightsail_container_service_deployment_version` and the four approved local packaging resources; neither introduced unrelated infrastructure changes. The exact saved-plan digests were `f7f59c1fdd7ca8d708b8722094dc4edc67fe92fdab7704777c4938bdb95e32a3` (specific execution) and `25d477dd4c81a6cf994b0b078f49f17d5b258f59aaaac05b30b3e83f24f6c935` (default execution).
 
+![Successful specific production rollback](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/04-specific-rollback-success.jpg)
 
+![Successful default rollback and recorded From and To](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/09-default-rollback-success.jpg)
+
+Independent public API checks after each execution confirmed the selected image and HTTP 200 for health, Hiking, all places, Dog parks and a matching real place detail. Hiking returned a valid empty page (`total=0`), general discovery returned 51 places and Dog parks returned 17. The real frontend showed the Hiking empty state, Dog parks listings and Baringa Dog Park details. These are bounded release/journey checks, not a claim of sustained alert recovery or verified telemetry ingestion.
+
+![Hiking works after the specific rollback](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/05-hiking-after-specific-rollback.jpg)
+
+![Hiking works after returning to the repaired release](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/10-hiking-after-return.jpg)
+
+![Dog parks after returning to the repaired release](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/11-dog-parks-after-return.jpg)
+
+![Real place detail after returning to the repaired release](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/application-release-rollback-404/12-detail-after-return.jpg)
+
+Audit records:
+
+- [Specific rollback deployment payload](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/application-release-rollback-404/first-deployment.json) and [independent API checks at 11:11:47 UTC](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/application-release-rollback-404/first-rollback-complete-readback.json).
+- [Return rollback deployment payload](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/application-release-rollback-404/return-deployment.json), [successful deployment status](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/application-release-rollback-404/return-deployment-status.json) and [independent API checks at 11:25:49 UTC](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/application-release-rollback-404/return-complete-readback.json).
+
+The final recorded release is commit `8895b99a549ee0db134cec69bd681618f8db46d7`, backend image `sha256:aee16fdec692955ddd10b6451a97b70b874bbfe7ed36d7b84fdde7ececcbc8eb`. Its new deployment links both historical references and the operator's reason. The original records remain intact.
+
+## Earlier rollback evidence
+
+Drill 02 Attempt 1 previously used the manual commit/image inputs of the production promotion workflow. [Run 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) completed at 19:07:06 Brisbane, restoring `6d240648…` / `9ae308…`; independent controls at 19:05:06 showed healthy Hiking and general discovery. This is historical operator recovery, separate from Attempt 2's autonomous repair. See [drill 02](Incident-drill-2026-10-25-02) for its timeline and evidence limitations. The new action above replaces the need to assemble those two identifiers manually.

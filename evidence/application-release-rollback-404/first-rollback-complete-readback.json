@@ -1,0 +1,46 @@
+{
+  "stage": "first-rollback-complete",
+  "expected_image": "sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737",
+  "checks": [
+    {
+      "time_utc": "2026-10-25T11:11:47.1451918Z",
+      "path": "/health",
+      "status": 200,
+      "valid": true,
+      "image_digest": "sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737",
+      "total": null
+    },
+    {
+      "time_utc": "2026-10-25T11:11:47.2598789Z",
+      "path": "/api/v1/places?category=hiking_area&page=1&page_size=10",
+      "status": 200,
+      "valid": true,
+      "image_digest": null,
+      "total": 0
+    },
+    {
+      "time_utc": "2026-10-25T11:11:47.3659828Z",
+      "path": "/api/v1/places?page=1&page_size=1",
+      "status": 200,
+      "valid": true,
+      "image_digest": null,
+      "total": 51
+    },
+    {
+      "time_utc": "2026-10-25T11:11:47.4728319Z",
+      "path": "/api/v1/places?category=dog_park&page=1&page_size=1",
+      "status": 200,
+      "valid": true,
+      "image_digest": null,
+      "total": 17
+    },
+    {
+      "time_utc": "2026-10-25T11:11:47.5832510Z",
+      "path": "/api/v1/places/99fa90f5-d755-5ee7-ab93-0818d5810cef",
+      "status": 200,
+      "valid": true,
+      "place_id": "99fa90f5-d755-5ee7-ab93-0818d5810cef"
+    }
+  ],
+  "passed": true
+}
