@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Independent HTTP checks confirm the rollback restored the affected query; the rollback workflow is still completing. A fresh alert generation is planned after healthy rollback and completed fault-release verification.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second promotion of the same fault release is in progress with synthetic traffic stopped until production verification is complete.
 
 ## Scenario
 
@@ -16,7 +16,7 @@ The existing DEC-017 / #375 setting is **incident enforcement disabled**. This d
 
 ## Result
 
-**Attempt 1:** failure → real Grafana alert → dispatcher-App on-call invocation → admission failure → escalation. No fixer was admitted and no autonomous remediation occurred. At 19:05:06, independent checks found the affected query HTTP 200 (total 0), unfiltered discovery HTTP 200 (total 51), and health HTTP 200 on the prior known-good image. A fresh Grafana evaluation was Normal at approximately 19:05:10. The rollback workflow is still completing.
+**Attempt 1:** failure → real Grafana alert → dispatcher-App on-call invocation → admission failure → escalation. No fixer was admitted and no autonomous remediation occurred. At 19:05:06, independent checks found the affected query HTTP 200 (total 0), unfiltered discovery HTTP 200 (total 51), and health HTTP 200 on the prior known-good image. A fresh Grafana evaluation was Normal at approximately 19:05:10. Rollback workflow 40178772174 subsequently completed successfully; the newest explicit verified deployment binds the prior commit/image.
 
 ## Recovery times
 
@@ -53,7 +53,7 @@ All displayed times use Brisbane and are rounded to seconds. Attempts are measur
 | 18:59:00 | +1m 50s | Operator dispatched [rollback 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) to the prior verified release. |
 | 18:59:12 | +2m 02s | Attempt 1 simulated traffic stopped. |
 | 19:05:06 | +7m 56s | Affected query and independent controls HTTP 200 on the prior image. |
-| Approximately 19:05:10 | Approximately +8m | Grafana Normal, last evaluated 17 seconds earlier. Full rollback workflow completion still pending. |
+| Approximately 19:05:10 | Approximately +8m | Grafana Normal, last evaluated 17 seconds earlier. Full workflow verification completed subsequently (see next-attempt section). |
 
 GitHub describes `workflow_dispatch` runs as “Manually triggered”; the recorded actor for the on-call run is `pawlocal-incident-dispatcher[bot]`. The operator did not dispatch that responder run or alter the alert rule/route.
 
@@ -93,9 +93,14 @@ The same filtered query returns a valid empty page after rollback. Independent h
 
 Rollback selects prior verified commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a` and image `ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737` through the existing production workflow. This is operator recovery, not autonomous remediation.
 
-The authorized next generation will first verify rollback HTTP 200 and a fresh Normal alert. It will then promote the same approved fault release with traffic stopped, wait for completed production verification and the exact verified deployment payload, and only then resume bounded traffic. The failed responder run will not be replayed, and the controller will not be changed as part of this drill. Attempt 1 remains documented above.
+Rollback workflow [40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) completed successfully, and its newest explicit verified deployment record binds the prior commit/image. Independent HTTP recovery and a fresh Normal alert were observed as recorded above.
+
+At **19:08:10 Brisbane**, the operator dispatched [second fault promotion 40179394832](https://github.com/alanlima/pawlocal/actions/runs/40179394832) using the same approved `fb9cbdf…` / `6cfe52…` commit/image pair. **Synthetic traffic remains stopped.** The affected endpoint will not be opened or reloaded during rollout. Before resuming bounded traffic, the operator will wait for completed production verification, the exact verified deployment payload and runtime health image identity.
+
+This is a fresh planned alert generation following a successful rollback, not a replay of the failed responder run. The controller is unchanged, and attempt 1 remains documented above.
 
 ## Follow-up
 
-Pending: full rollback workflow verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: second fault promotion verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
