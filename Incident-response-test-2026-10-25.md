@@ -12,6 +12,27 @@
 
 **Limit:** optional enforcement was disabled. The workflow recorded `RELEASE_COMPLETED_UNVERIFIED`; formal recovery checks did not pass.
 
+## Recovery time
+
+**About 30 minutes for the successful repair attempt** ([run](https://github.com/alanlima/pawlocal/actions/runs/40165287950)). Measured from the firing alert at 15:21:10 Brisbane:
+
+| Measure | Time |
+|---|---|
+| Alert to agent receiving the prompt | 6m 46s |
+| Alert to first successful request | **28m 53s** |
+| Alert to application alert clearing | **31m** |
+| Alert to final Normal after manual query correction | 1h 55m 04s |
+
+These are timings for one successful attempt, not the full drill including earlier failures, or an average recovery time.
+
+## Main issues identified
+
+- **NoData after recovery:** the error-only query returned no series when errors stopped. An approved manual query correction restored Normal.
+- **Wrong repair for NoData:** PR #395 passed CI and deployed an unrelated sorting change. It did not fix monitoring.
+- **Resolved alerts and cancellation:** unnecessary repairs and missing-review errors led to PR #393, which requires firing alerts and stops publication after cancellation.
+- **Startup and guard failures:** invalid bot input and alert-generation changes blocked earlier attempts. Bot input was corrected; optional guards were disabled for the test.
+- **Recovery verification gap:** requests recovered, but formal recovery remained unverified with enforcement disabled.
+
 ## Attempts at a glance
 
 | Scenario | Result |
