@@ -51,3 +51,15 @@ These timings describe the successful attempt, excluding earlier failed attempts
 | [PR #393 checks](Incident-response-test-2026-10-25-Failures) | Post-merge description edits caused red authorization checks. Deployments were unaffected. |
 
 The original documents and screenshots remain traceable through the [source catalogue](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/2026-10-25/catalogue.json). [Recorded measurements](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/evidence/2026-10-25/observations.json) are also available.
+
+## Screenshots
+
+**PR #392 merged automatically.** This shows the merge; reproduction checks were not verified with enforcement disabled.
+
+![PR392 automatic merge](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/pr392-merged.png)
+
+**Incident workflow completed.** Formal recovery remained unverified; the traffic and timeline provide the observed recovery evidence.
+
+![Incident workflow completed](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/application-controller-success.png)
+
+[Earlier failure screenshots](Incident-response-test-2026-10-25-Failures#screenshots).

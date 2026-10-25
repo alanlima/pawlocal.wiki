@@ -35,6 +35,8 @@ All times: **25 October 2026, Brisbane (UTC+10)**; rounded to seconds.
 
 Proof: [CI](https://github.com/alanlima/pawlocal/actions/runs/40165940090) · [Development](https://github.com/alanlima/pawlocal/actions/runs/40166007396) · [Production](https://github.com/alanlima/pawlocal/actions/runs/40166598515) · [Merge screenshot](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/pr392-merged.png) · [Workflow screenshot](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/application-controller-success.png)
 
+[View the drill screenshots](Incident-response-test-2026-10-25#screenshots).
+
 ## Main callouts
 
 NoData after application recovery required an owner-approved manual query fix; PR #395 did not address it. PR #393 fixed resolved-alert admission and publication after cancellation. Formal recovery remained unverified with enforcement disabled. [All issues](Incident-response-test-2026-10-25#main-issues-identified).

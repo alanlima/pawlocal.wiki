@@ -31,3 +31,17 @@ Editing its description after merge triggered authorization again. Checks [#125]
 - Prevent unrelated changes from being accepted as incident repairs.
 - Demonstrate automatic recovery with formal verification enabled.
 - Resolve the separate ordinary-approval gap: [#387](https://github.com/alanlima/pawlocal/issues/387).
+
+## Screenshots
+
+**Generation guard:** the alert changed before publication, so the original attempt stopped.
+
+![Generation guard rejection](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/generation-rejection.jpg)
+
+**Bot startup:** unsupported action input stopped the model from starting.
+
+![Bot startup failure](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/bot-startup-failure.png)
+
+**Cancelled attempt:** cancellation prevented review upload; publication then failed on the missing review artifact.
+
+![Cancelled workflow](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/evidence/2026-10-25/owner-cancelled-run.png)
