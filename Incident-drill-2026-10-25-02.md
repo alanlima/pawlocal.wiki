@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing and the dispatcher App started a fresh on-call attempt.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing, the responder published repair PR #400, and trusted automation squash merged it after passing CI. Development recovery/release is now in progress.
 
 ## Scenario
 
@@ -123,11 +123,11 @@ At **19:17:53** (exact UTC 09:17:52.735689), bounded read-only traffic resumed a
 | Fresh alert generation starts | 19:19:10 | Recorded `starts_at` in incident #399; distinct from attempt 1. |
 | Natural on-call workflow starts | 19:19:51 | [Run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), new [incident #399](https://github.com/alanlima/pawlocal/issues/399). |
 | Rule header and condition Firing observed | Approximately 19:20:10 | Actual evaluated rule state, captured below. Alert-generation onset was 19:19:10, per incident #399. |
-| Fixer job | Completed | Fix search/detail job succeeded in 4m 8s, then candidate-validation job succeeded in 1m 5s. Fresh review running; no repair PR or recovery yet. |
+| Fixer job | Completed | Fix search/detail job succeeded in 4m 8s, then candidate-validation job succeeded in 1m 5s. Fresh review/publication subsequently completed. Repair PR #400 merged; recovery still pending. |
 
 ![Actual evaluated production rule Firing during attempt 2](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/16-round2-rule-header-firing.jpg)
 
-At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). Incident #399 records this fresh alert generation starting **19:19:10**: 1m 17s after traffic began, and **41 seconds** before the natural on-call workflow start. Trusted preflight then **passed in 23 seconds**, and the fixer job subsequently completed successfully after approximately four minutes. The candidate-validation job then succeeded in 1m 5s, and the Fresh review job is running. No repair PR has been published yet and traffic continues to return HTTP 500. These are job outcomes; enforcement remains disabled. Waiting for the completed verified deployment avoided the first admission race without changing the controller. Repair, merge and recovery outcomes remain pending.
+At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). Incident #399 records this fresh alert generation starting **19:19:10**: 1m 17s after traffic began, and **41 seconds** before the natural on-call workflow start. Trusted preflight then **passed in 23 seconds**, and the fixer job subsequently completed successfully after approximately four minutes. The candidate-validation job then succeeded in 1m 5s. Fresh review and publication jobs subsequently completed, and repair PR #400 was published and automatically squash merged as detailed below. These are job outcomes; enforcement remains disabled. Waiting for the completed verified deployment avoided the first admission race without changing the controller. Repair, merge and recovery outcomes remain pending.
 
 ![Second attempt preflight passes and fixer starts](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/17-round2-preflight-success-fixer-running.jpg)
 
@@ -135,9 +135,22 @@ At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](http
 
 The graph shows completed fixer and candidate-validation jobs, followed by a running Fresh review job. With enforcement disabled, job completion does not prove the disabled policy categories were evaluated or enforced.
 
+### Repair PR and automatic merge
+
+The trusted publication job opened [repair PR #400](https://github.com/alanlima/pawlocal/pull/400) at **19:29:18**. Required external backend/frontend CI, GitGuardian and change authorization succeeded. Trusted automation squash merged it at **19:30:22** as `8895b99a549ee0db134cec69bd681618f8db46d7`; the operator did not perform this repair merge. The responder workflow is now at Verify development recovery.
+
+The repair removes the four-line intentional `hiking_area` exception guard. It also **replaces** `backend/tests/test_incident_regression.py` with a hiking-area search/detail regression test, deleting the earlier rating-regression cases from that file. This is a regression-coverage preservation limitation; the patch must not be described as merely adding coverage or preserving all earlier regression tests.
+
+| Attempt 2 event | Brisbane time | Since alert at 19:19:10 |
+|---|---|---|
+| Repair PR #400 published | 19:29:18 | 10m 08s |
+| Automatic squash merge | 19:30:22 | 11m 12s |
+| Verified development and production recovery | Pending | Pending |
+
 ## Follow-up
 
-Pending: attempt 2 repair outcome, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: repaired development/production releases, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
