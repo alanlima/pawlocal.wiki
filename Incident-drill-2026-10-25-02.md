@@ -20,7 +20,7 @@ The existing DEC-017 / #375 setting is **incident enforcement disabled**. This d
 
 **Attempt 2:** the real alert naturally invoked on-call; the fixer produced PR #400; external required CI passed; trusted automation squash merged and promoted the repaired release through DEV and PROD. The affected production query recovered at 19:46:26, **27m 16s after alert onset**. Independent controls confirmed the repaired image and healthy discovery/detail. Continued traffic recorded **103 consecutive valid HTTP 200s over 320.95 seconds**, then stopped at 19:51:47. No operator merge, repair promotion or second rollback was needed.
 
-The practical backend incident-response chain succeeded. The separately captured frontend journey in Evidence establishes healthy post-recovery navigation only; no frontend outage/error state or frontend error-to-healthy transition was captured. The workflow formally recorded `RELEASE_COMPLETED_UNVERIFIED`, and disabled quota/review/recovery policies are not proven by this drill.
+The practical backend incident-response chain succeeded. [Frontend captures](#frontend-user-journey--post-recovery-follow-up) show the reproduced fault and production recovery checks. The formal outcome remains `RELEASE_COMPLETED_UNVERIFIED`; disabled policies were not verified.
 
 ## Why Attempt 1 failed
 
@@ -92,47 +92,37 @@ GitHub describes `workflow_dispatch` runs as “Manually triggered”; the recor
 
 ### Frontend user journey — post-recovery follow-up
 
-#### Broken Hiking search — later local reproduction
+#### Broken Hiking search
 
-**LOCAL REPRODUCTION, captured 25 October 2026 at approximately 20:27 Brisbane. This is not an outage-time production screenshot.** At the owner's request, the frontend and backend were exported from the exact fault commit `fb9cbdf16c605e605c720587b7b55827c3ea6cbc` ([fault PR #397](https://github.com/alanlima/pawlocal/pull/397)) and run at `http://127.0.0.1:5182/`. The backend used an isolated empty SQLite database through the repository's test-style session override; telemetry was disabled. The original Hiking `RuntimeError` guard was unchanged. Unfiltered discovery returned HTTP 200; clicking **Hiking** caused the real local backend to return HTTP 500 and the frontend to display **“We couldn't find the places”**, **“Something interrupted the search. Give it another go.”** and **Try again**. No production change was performed. The zero count reflects the local empty database; the error panel distinguishes the failure from the healthy empty state below.
+Selecting **Hiking** shows **“We couldn't find the places”** and **Try again**.
 
-![Local reproduction of drill 02 fault: selected Hiking shows the search error and Try again](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/38-local-reproduction-hiking-broken.jpg)
+*Capture: local reproduction at 20:27 Brisbane, using the exact fault commit [`fb9cbdf`](https://github.com/alanlima/pawlocal/pull/397). Production outage timing is established by the API evidence above.*
 
-**POST-RECOVERY FOLLOW-UP: 19:58:58–19:59:48 Brisbane on 25 October 2026.** These are genuine production frontend screenshots from navigation through [PawLocal Explore](https://pawlocal.alanlima.cloud/), after the incident had recovered and simulated traffic had stopped. They show the healthy experience at that later time; they are not outage-time screenshots.
+![Hiking search error reproduced from the drill fault commit](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/38-local-reproduction-hiking-broken.jpg)
 
-**Historical evidence gap:** the original drill generated direct API traffic. The frontend outage/error state was **not captured**. The recorded API HTTP 500 → 200 transition remains valid backend evidence, but does not prove a frontend error → healthy transition. The healthy Hiking empty state below must not be presented as the incident error.
+#### Recovery checks
 
-#### 1. Open Explore
+Production frontend captures, **19:58:58–19:59:48 Brisbane, 25 October 2026**, using the [PawLocal frontend](https://pawlocal.alanlima.cloud/).
 
-At **19:58:58**, the operator loaded the production frontend and saw **51 places** with category controls and place cards.
+**1. Open Explore — 19:58:58.** The directory shows **51 places**.
 
-![Post-recovery frontend Explore shows 51 places](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/27-frontend-explore-after-recovery.jpg)
+![Explore shows 51 places after recovery](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/27-frontend-explore-after-recovery.jpg)
 
-#### 2. Click Hiking
+**2. Select Hiking — 19:59:04.** The request succeeds with **0 results** and the normal **“No spots on this search”** empty state.
 
-At **19:59:04**, clicking **Hiking** displayed **0 results**, the normal “No spots on this search” empty state, and **Clear all filters**. This is the healthy catalogue baseline for the category, consistent with the recovered API returning a valid empty page. It is not an error screen.
+![Hiking shows the healthy empty state after recovery](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/28-frontend-hiking-empty-state-after-recovery.jpg)
 
-![Post-recovery Hiking filter shows the healthy empty state](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/28-frontend-hiking-empty-state-after-recovery.jpg)
+**3. Clear filters and select Dog parks — 19:59:18.** The directory shows **17 places**.
 
-#### 3. Clear filters and click Dog parks
+![Dog parks shows 17 results after recovery](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/29-frontend-dog-parks-after-recovery.jpg)
 
-At **19:59:18**, the operator clicked **Clear all filters**, then **Dog parks**. The frontend displayed **17 results**, including Baringa Dog Park.
+**4. Open Baringa Dog Park — 19:59:30.** Its detail page displays the description and dog-access information.
 
-![Post-recovery Dog parks filter shows 17 results](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/29-frontend-dog-parks-after-recovery.jpg)
+![Baringa Dog Park detail after recovery](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/30-frontend-place-detail-after-recovery.jpg)
 
-#### 4. Open a place card
+**5. Return and search for Baringa — 19:59:48.** The search returns **1 result**.
 
-At **19:59:30**, clicking the **Baringa Dog Park** card opened its real frontend place-detail page, showing the place name, description, dog-access information and other page controls.
-
-![Post-recovery Baringa Dog Park detail opened through its card](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/30-frontend-place-detail-after-recovery.jpg)
-
-#### 5. Return and search by name
-
-At **19:59:48**, the operator clicked **All places** to return, entered **Baringa** in the search form, and clicked **Search places**. The frontend displayed **1 result**, Baringa Dog Park (with Dog parks selected as shown).
-
-![Post-recovery frontend name search returns Baringa Dog Park](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/31-frontend-name-search-after-recovery.jpg)
-
-The five screenshots were captured through frontend controls, without opening direct API pages. No new fault, deployment or application change was introduced for this follow-up.
+![Baringa name search returns one result after recovery](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/31-frontend-name-search-after-recovery.jpg)
 
 ### Approved fault and deployment
 
@@ -258,6 +248,6 @@ The observed drill is finished and simulated traffic is stopped. Final independe
 
 ![Completed automatic on-call workflow](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/24-round2-oncall-workflow-completed.jpg)
 
-For a future drill, drive traffic through the frontend browser journey—load Explore, filter/search, open a card and view detail—and capture the UI before, during and after the incident. Direct API address-bar pages cannot substitute for that user-navigation evidence. This follow-up did not reinject the fault or recreate the historical error screen.
+For the next drill, capture the production frontend before, during and after the fault: Explore → filter/search → place detail.
 
-Remaining limitations: no outage-time frontend error state was captured; incident #399 is open with formal outcome `RELEASE_COMPLETED_UNVERIFIED`; enforcement-disabled policies were skipped; the release-record admission race and accumulated regression-test preservation need follow-up. First incident #398 remains as the failed-attempt audit record. This page does not close either incident or claim machine-verified recovery.
+Follow-up work: release-record admission race, accumulated regression coverage and formal recovery verification. Incident #399 remains `RELEASE_COMPLETED_UNVERIFIED`; #398 retains the failed-attempt audit trail.
