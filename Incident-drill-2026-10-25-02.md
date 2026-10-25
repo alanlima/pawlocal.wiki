@@ -97,10 +97,15 @@ Rollback workflow [40178772174](https://github.com/alanlima/pawlocal/actions/run
 
 At **19:08:10 Brisbane**, the operator dispatched [second fault promotion 40179394832](https://github.com/alanlima/pawlocal/actions/runs/40179394832) using the same approved `fb9cbdf…` / `6cfe52…` commit/image pair. **Synthetic traffic remains stopped.** The affected endpoint will not be opened or reloaded during rollout. Before resuming bounded traffic, the operator will wait for completed production verification, the exact verified deployment payload and runtime health image identity.
 
+![Fresh Normal production alert before the second traffic generation](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/12-round2-normal-baseline.jpg)
+
+At approximately 19:08:20, the actual rule header and live condition were both Normal. The graph had returned to zero after attempt 1 traffic ceased. The independent HTTP checks above establish the application was restored by rollback.
+
 This is a fresh planned alert generation following a successful rollback, not a replay of the failed responder run. The controller is unchanged, and attempt 1 remains documented above.
 
 ## Follow-up
 
 Pending: second fault promotion verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
