@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; the real alert became Firing, the responder published repair PR #400, and trusted automation squash merged it after passing CI. The repaired development release succeeded, and on-call automatically dispatched the exact repaired production release; the affected endpoint has now recovered under continuing traffic, while both release workflows completed and the real alert returned to Normal under traffic. Five-minute practical recovery observation is still finishing. Official outcome: `RELEASE_COMPLETED_UNVERIFIED`.
+**Status:** Drill complete: practical production recovery observed after automatic repair, CI, squash merge and DEV/PROD release. Attempt 2 recorded 103 consecutive valid HTTP 200 responses over 5m 21s, with the real alert Normal under continuing traffic. Traffic is stopped. **Formal incident outcome remains `RELEASE_COMPLETED_UNVERIFIED`** because enforcement is disabled; incident #399 remains open. Attempt 1 and its operator rollback are retained below.
 
 ## Scenario
 
@@ -17,6 +17,10 @@ The existing DEC-017 / #375 setting is **incident enforcement disabled**. This d
 ## Result
 
 **Attempt 1:** failure → real Grafana alert → dispatcher-App on-call invocation → admission failure → escalation. No fixer was admitted and no autonomous remediation occurred. At 19:05:06, independent checks found the affected query HTTP 200 (total 0), unfiltered discovery HTTP 200 (total 51), and health HTTP 200 on the prior known-good image. A fresh Grafana evaluation was Normal at approximately 19:05:10. Rollback workflow 40178772174 subsequently completed successfully; the newest explicit verified deployment binds the prior commit/image.
+
+**Attempt 2:** the real alert naturally invoked on-call; the fixer produced PR #400; external required CI passed; trusted automation squash merged and promoted the repaired release through DEV and PROD. The affected production query recovered at 19:46:26, **27m 16s after alert onset**. Independent controls confirmed the repaired image and healthy discovery/detail. Continued traffic recorded **103 consecutive valid HTTP 200s over 320.95 seconds**, then stopped at 19:51:47. No operator merge, repair promotion or second rollback was needed.
+
+The practical chain succeeded. The workflow formally recorded `RELEASE_COMPLETED_UNVERIFIED`, and disabled quota/review/recovery policies are not proven by this drill.
 
 ## Recovery times
 
@@ -31,10 +35,21 @@ All displayed times use Brisbane and are rounded to seconds. Attempts are measur
 
 Attempt 1 traffic recorded **406 samples: 348 HTTP 200 and 58 HTTP 500**. Recording ran 18:38:01.567–18:59:12.978 Brisbane and stopped early after escalation. The first HTTP 500 was at 18:56:14.661; successful samples before deployment are distinct from rollback recovery.
 
+| Attempt 2 measure | Start | End | Duration | Meaning |
+|---|---|---|---|---|
+| Alert response | Alert fired 19:19:10 | Workflow started 19:19:51 | 41 s | Natural dispatcher-App invocation. |
+| Automatic merge | Alert fired 19:19:10 | PR #400 merged 19:30:22 | 11m 12s | Actual external required CI passed. |
+| Application recovery | Alert fired 19:19:10 | First valid HTTP 200 19:46:26 | 27m 16s | Traffic continued through repair rollout. |
+| Production release complete | Alert fired 19:19:10 | 19:48:47 | 29m 37s | Successful repaired production workflow. |
+| Application alert clear | Alert fired 19:19:10 | Normal observed approximately 19:49:58 | Approximately 30m 48s | Exact transition timestamp not captured; actual rule Normal under traffic. |
+| Stable practical observation | First valid HTTP 200 19:46:25.730 | Last sample 19:51:46.683 | 5m 20.95s | 103 consecutive valid HTTP 200s. |
+
+**Attempt 2 traffic:** 651 samples total: 548 HTTP 500 followed by 103 valid HTTP 200. Traffic ran from 19:17:52.736 to 19:51:46.683 and stopped cleanly (process exit 0). No failures occurred after first recovery.
+
 ## Main issues identified
 
 1. **Release-record race:** on-call preflight selected an automatic GitHub Environment deployment record with an empty payload while the production release was still verifying. It failed with `explicit deployed commit missing` at 18:58:08. The completed verified release record appeared later.
-2. **Release smoke coverage:** the normal smoke checks an unfiltered single-result page, so it passed despite the deliberate filtered-query failure. The intended responder repair should add regression coverage for the affected filter.
+2. **Release smoke coverage:** the normal smoke checks an unfiltered single-result page, so it passed despite the deliberate filtered-query failure. The responder repair covers the affected filter, but replaces the dedicated prior incident regression file and removes its earlier rating cases; preserving accumulated regression coverage remains follow-up work.
 3. **Verification limits:** enforcement remains disabled. Formal policy and stable-recovery verification must be reported separately from observed HTTP recovery.
 
 ## Timeline
@@ -51,7 +66,7 @@ Attempt 1 traffic recorded **406 samples: 348 HTTP 200 and 58 HTTP 500**. Record
 | 18:57:10 | 0 s | Real production alert generation began. |
 | 18:57:52 | +42 s | Dispatcher App started [on-call run 40178701920](https://github.com/alanlima/pawlocal/actions/runs/40178701920), creating [incident #398](https://github.com/alanlima/pawlocal/issues/398). |
 | 18:58:08 | +58 s | Preflight failed; fixer, checks, review, publication, merge and recovery jobs skipped. Incident escalated. |
-| Subsequently | Pending exact time | Fault production release completed successfully. Release success does not establish the filtered query is healthy. |
+| Subsequently | Exact time not captured | Fault production release completed successfully. Release success does not establish the filtered query is healthy. |
 | 18:59:00 | +1m 50s | Operator dispatched [rollback 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) to the prior verified release. |
 | 18:59:12 | +2m 02s | Attempt 1 simulated traffic stopped. |
 | 19:05:06 | +7m 56s | Affected query and independent controls HTTP 200 on the prior image. |
@@ -93,7 +108,7 @@ The same filtered query returns a valid empty page after rollback. Independent h
 
 ## Recovery and next attempt
 
-Rollback selects prior verified commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a` and image `ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737` through the existing production workflow. This is operator recovery, not autonomous remediation.
+Rollback selected prior verified commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a` and image `ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737` through the existing production workflow. This is operator recovery, not autonomous remediation.
 
 Rollback workflow [40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) completed successfully, and its newest explicit verified deployment record binds the prior commit/image. Independent HTTP recovery and a fresh Normal alert were observed as recorded above.
 
@@ -103,7 +118,7 @@ At **19:08:10 Brisbane**, the operator dispatched [second fault promotion 401793
 
 At approximately 19:08:20, the actual rule header and live condition were both Normal. The graph had returned to zero after attempt 1 traffic ceased. The independent HTTP checks above establish the application was restored by rollback.
 
-This is a fresh planned alert generation following a successful rollback, not a replay of the failed responder run. The controller is unchanged, and attempt 1 remains documented above.
+This was a fresh alert generation following a successful rollback, not a replay of the failed responder run. The controller is unchanged, and attempt 1 remains documented above.
 
 ## Attempt 2 — verified release before traffic
 
@@ -123,21 +138,21 @@ At **19:17:53** (exact UTC 09:17:52.735689), bounded read-only traffic resumed a
 | Fresh alert generation starts | 19:19:10 | Recorded `starts_at` in incident #399; distinct from attempt 1. |
 | Natural on-call workflow starts | 19:19:51 | [Run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), new [incident #399](https://github.com/alanlima/pawlocal/issues/399). |
 | Rule header and condition Firing observed | Approximately 19:20:10 | Actual evaluated rule state, captured below. Alert-generation onset was 19:19:10, per incident #399. |
-| Fixer job | Completed | Fix search/detail job succeeded in 4m 8s, then candidate-validation job succeeded in 1m 5s. Fresh review/publication subsequently completed. Repair PR #400 merged; recovery still pending. |
+| Fixer job | Completed | Fix search/detail job succeeded in 4m 8s, then candidate-validation job succeeded in 1m 5s. Fresh review/publication subsequently completed. Repair PR #400 subsequently merged and production recovery is recorded below. |
 
 ![Actual evaluated production rule Firing during attempt 2](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/16-round2-rule-header-firing.jpg)
 
-At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). Incident #399 records this fresh alert generation starting **19:19:10**: 1m 17s after traffic began, and **41 seconds** before the natural on-call workflow start. Trusted preflight then **passed in 23 seconds**, and the fixer job subsequently completed successfully after approximately four minutes. The candidate-validation job then succeeded in 1m 5s. Fresh review and publication jobs subsequently completed, and repair PR #400 was published and automatically squash merged as detailed below. These are job outcomes; enforcement remains disabled. Waiting for the completed verified deployment avoided the first admission race without changing the controller. Repair, merge and recovery outcomes remain pending.
+At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). Incident #399 records this fresh alert generation starting **19:19:10**: 1m 17s after traffic began, and **41 seconds** before the natural on-call workflow start. Trusted preflight then **passed in 23 seconds**, and the fixer job subsequently completed successfully after approximately four minutes. The candidate-validation job then succeeded in 1m 5s. Fresh review and publication jobs subsequently completed, and repair PR #400 was published and automatically squash merged as detailed below. These are job outcomes; enforcement remains disabled. Waiting for the completed verified deployment avoided the first admission race without changing the controller. The later repair, merge and recovery outcomes are recorded below.
 
 ![Second attempt preflight passes and fixer starts](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/17-round2-preflight-success-fixer-running.jpg)
 
 ![Candidate-validation job completed and Fresh review running](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/18-round2-candidate-validation-review.jpg)
 
-The graph shows completed fixer and candidate-validation jobs, followed by a running Fresh review job. With enforcement disabled, job completion does not prove the disabled policy categories were evaluated or enforced.
+This historical screenshot shows completed fixer and candidate-validation jobs, followed by the then-running Fresh review job. With enforcement disabled, job completion does not prove the disabled policy categories were evaluated or enforced.
 
 ### Repair PR and automatic merge
 
-The trusted publication job opened [repair PR #400](https://github.com/alanlima/pawlocal/pull/400) at **19:29:18**. Required external backend/frontend CI, GitGuardian and change authorization succeeded. Trusted automation squash merged it at **19:30:22** as `8895b99a549ee0db134cec69bd681618f8db46d7`; the operator did not perform this repair merge. The responder workflow is now at Verify development recovery. [Development release 40180921838](https://github.com/alanlima/pawlocal/actions/runs/40180921838) started at **19:30:25** on the repaired commit. Production traffic still returns HTTP 500 at this stage; no repaired production promotion has occurred yet.
+The trusted publication job opened [repair PR #400](https://github.com/alanlima/pawlocal/pull/400) at **19:29:18**. Required external backend/frontend CI, GitGuardian and change authorization succeeded. Trusted automation squash merged it at **19:30:22** as `8895b99a549ee0db134cec69bd681618f8db46d7`; the operator did not perform this repair merge. The responder next waited at Verify development recovery. [Development release 40180921838](https://github.com/alanlima/pawlocal/actions/runs/40180921838) started at **19:30:25** on the repaired commit. At that stage production traffic still returned HTTP 500; automatic promotion followed later.
 
 ![Repair PR automatically merged by the publisher App](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/19-round2-repair-pr-auto-merged.jpg)
 
@@ -147,7 +162,11 @@ The repair removes the four-line intentional `hiking_area` exception guard. It a
 |---|---|---|
 | Repair PR #400 published | 19:29:18 | 10m 08s |
 | Automatic squash merge | 19:30:22 | 11m 12s |
-| Verified development and production recovery | Pending | Pending |
+| Automatic production promotion dispatched | 19:40:29 | 21m 19s |
+| Application HTTP recovery | 19:46:26 | 27m 16s |
+| Production release completed | 19:48:47 | 29m 37s |
+| Parent responder completed | 19:49:12 | 30m 02s |
+| Stable traffic observation complete | 19:51:47 | 32m 37s |
 
 ### Verified development and automatic production promotion
 
@@ -155,15 +174,15 @@ The repair removes the four-line intentional `hiking_area` exception guard. It a
 
 ![Repaired development release verified](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/20-round2-repair-development-verified.jpg)
 
-At **19:40:29**, on-call automatically dispatched [repaired production release 40181618456](https://github.com/alanlima/pawlocal/actions/runs/40181618456) on the repaired commit. The recorded actor is `github-actions[bot]`. The operator did not merge or promote the repair. The parent responder is now running Promote exact verified incident release. Production traffic still returns HTTP 500 while rollout proceeds; endpoint recovery and a fresh Normal alert remain pending.
+At **19:40:29**, on-call automatically dispatched [repaired production release 40181618456](https://github.com/alanlima/pawlocal/actions/runs/40181618456) on the repaired commit. The recorded actor is `github-actions[bot]`. The operator did not merge or promote the repair. The parent responder then waited at Promote exact verified incident release. Traffic still returned HTTP 500 during this rollout stage; recovery followed as recorded below.
 
 ### Observed production application recovery under traffic
 
-The first successful affected-query response under continuing simulated traffic was **19:46:26** (exact UTC **09:46:25.730472**), after the last HTTP 500 at 19:46:22.604. This is **27m 16s after the fresh alert began**, or 28m 33s after round 2 traffic started. Traffic continued throughout rollout and remains active for recovery observation; no second operator rollback was used.
+The first successful affected-query response under continuing simulated traffic was **19:46:26** (exact UTC **09:46:25.730472**), after the last HTTP 500 at 19:46:22.604. This is **27m 16s after the fresh alert began**, or 28m 33s after round 2 traffic started. Traffic continued throughout rollout and for more than five minutes after recovery, then stopped cleanly; no second operator rollback was used.
 
 ![Affected query recovered while simulated traffic continues](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/21-round2-trigger-recovered-under-traffic.jpg)
 
-Independent controls at **19:47:45** confirmed health HTTP 200 on repaired image `aee16f…`, affected hiking-area query HTTP 200 (valid empty page, total 0), unfiltered discovery HTTP 200 (total 51), dog-park discovery HTTP 200 (total 17), and a real place-detail response HTTP 200 with matching ID. The production release is still publishing/verifying. At least five minutes of continuing successful traffic, actual evaluated rule Normal and completed release workflow are still required for the final practical outcome.
+Independent controls at **19:47:45** confirmed health HTTP 200 on repaired image `aee16f…`, affected hiking-area query HTTP 200 (valid empty page, total 0), unfiltered discovery HTTP 200 (total 51), dog-park discovery HTTP 200 (total 17), and a real place-detail response HTTP 200 with matching ID. At that point the release was still publishing/verifying. It subsequently completed, the actual evaluated alert returned to Normal, and continuing traffic established the practical stable window below.
 
 ### Release completed; formal recovery remains unverified
 
@@ -175,21 +194,12 @@ At **19:49:08**, incident #399 recorded official outcome **`RELEASE_COMPLETED_UN
 
 ![Actual production alert Normal while successful traffic continues](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/23-round2-alert-normal-under-traffic.jpg)
 
-At approximately **19:49:58**, both the actual evaluated rule header and condition were Normal (last evaluation 47 seconds earlier), while continued requests remained HTTP 200. This is an observed Normal state, not the exact alert-transition timestamp. The five-minute practical traffic window ends no earlier than 19:51:26.
+At approximately **19:49:58**, both the actual evaluated rule header and condition were Normal (last evaluation 47 seconds earlier), while continued requests remained HTTP 200. This is an observed Normal state, not the exact alert-transition timestamp. Continuing traffic subsequently completed a 5m 20.95s healthy window.
 
 ## Follow-up
 
-Pending: completing at least five minutes of continuing healthy traffic and final traffic counts. Formal machine recovery verification remains unproven with enforcement disabled. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+The observed drill is finished and simulated traffic is stopped. Final independent checks at **19:51:58**, after traffic stopped, confirmed health HTTP 200 on repaired image `aee16f…`, affected query HTTP 200 (total 0) and unfiltered discovery HTTP 200 (total 51). Earlier 19:47:45 checks also established dog-park and real detail responses were healthy.
 
+![Completed automatic on-call workflow](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/24-round2-oncall-workflow-completed.jpg)
 
-
-
-
-
-
-
-
-
-
-
-
+Remaining limitations: incident #399 is open with formal outcome `RELEASE_COMPLETED_UNVERIFIED`; enforcement-disabled policies were skipped; the release-record admission race and accumulated regression-test preservation need follow-up. First incident #398 remains as the failed-attempt audit record. This page does not close either incident or claim machine-verified recovery.
