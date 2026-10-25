@@ -22,6 +22,20 @@ The existing DEC-017 / #375 setting is **incident enforcement disabled**. This d
 
 The practical chain succeeded. The workflow formally recorded `RELEASE_COMPLETED_UNVERIFIED`, and disabled quota/review/recovery policies are not proven by this drill.
 
+## Why Attempt 1 failed
+
+**The alert arrived before production release verification had finished.** The backend was already serving the deliberate bug, so the simulated traffic produced real HTTP 500s and Grafana correctly dispatched on-call. However, the release workflow had not yet published its final verified deployment record.
+
+GitHub had created an automatic Environment deployment record with an empty payload (`{}`). On-call preflight selected that newest record and could not find the explicit deployed commit required to identify the source it should repair. At **18:58:08 Brisbane**, it stopped with:
+
+```text
+Preflight admission failed: explicit deployed commit missing
+```
+
+This was a **race between alert admission and release verification**, rather than a failure to detect the incident. The fixer never started, so no repair PR was produced. [The failed preflight log](https://github.com/alanlima/pawlocal/actions/runs/40178701920/job/121124907777#step:8:45) records the error, and [incident #398](https://github.com/alanlima/pawlocal/issues/398) records the escalation. The production release completed at **18:58:44**, after admission had already failed.
+
+The operator then rolled back. For Attempt 2, simulated traffic remained paused until the production workflow had completed, its verified deployment record existed, and runtime health matched the selected image. Only then did traffic create a fresh alert. **This sequencing avoided the race; it did not fix the controller.** The remaining gap is that admission cannot wait for an in-progress release to publish its verified record.
+
 ## Recovery times
 
 All displayed times use Brisbane and are rounded to seconds. Attempts are measured separately.
@@ -48,7 +62,7 @@ Attempt 1 traffic recorded **406 samples: 348 HTTP 200 and 58 HTTP 500**. Record
 
 ## Main issues identified
 
-1. **Release-record race:** on-call preflight selected an automatic GitHub Environment deployment record with an empty payload while the production release was still verifying. It failed with `explicit deployed commit missing` at 18:58:08. The completed verified release record appeared later.
+1. **Release-record race:** Attempt 1 stopped before the fixer because the newest deployment record had no verified commit yet. See [Why Attempt 1 failed](#why-attempt-1-failed) for the error, evidence and timing workaround.
 2. **Release smoke coverage:** the normal smoke checks an unfiltered single-result page, so it passed despite the deliberate filtered-query failure. The responder repair covers the affected filter, but replaces the dedicated prior incident regression file and removes its earlier rating cases; preserving accumulated regression coverage remains follow-up work.
 3. **Verification limits:** enforcement remains disabled. Formal policy and stable-recovery verification must be reported separately from observed HTTP recovery.
 
@@ -65,8 +79,8 @@ Attempt 1 traffic recorded **406 samples: 348 HTTP 200 and 58 HTTP 500**. Record
 | 18:56:58 | −12 s | Controls: health HTTP 200 on the fault image; unfiltered discovery HTTP 200, total 51; dog-park discovery HTTP 200, total 17. |
 | 18:57:10 | 0 s | Real production alert generation began. |
 | 18:57:52 | +42 s | Dispatcher App started [on-call run 40178701920](https://github.com/alanlima/pawlocal/actions/runs/40178701920), creating [incident #398](https://github.com/alanlima/pawlocal/issues/398). |
-| 18:58:08 | +58 s | Preflight failed; fixer, checks, review, publication, merge and recovery jobs skipped. Incident escalated. |
-| Subsequently | Exact time not captured | Fault production release completed successfully. Release success does not establish the filtered query is healthy. |
+| 18:58:08 | +58 s | Preflight failed with `explicit deployed commit missing`: the newest automatic deployment payload was empty while release verification was still running. The fixer never started; incident escalated. |
+| 18:58:44 | +1m 34s | Fault production release completed successfully, after preflight had already failed. Release success does not establish the filtered query is healthy. |
 | 18:59:00 | +1m 50s | Operator dispatched [rollback 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) to the prior verified release. |
 | 18:59:12 | +2m 02s | Attempt 1 simulated traffic stopped. |
 | 19:05:06 | +7m 56s | Affected query and independent controls HTTP 200 on the prior image. |
