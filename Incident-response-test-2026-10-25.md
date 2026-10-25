@@ -21,12 +21,8 @@ All times: **25 October 2026, Brisbane (UTC+10)**; rounded to seconds.
 | Agent response | 15:21:10 — alert fired | 15:27:56 — prompt received | 6m 46s | Time until the fixer received the incident. |
 | Application recovery | 15:21:10 — alert fired | 15:50:03 — first HTTP 200 | **28m 53s** | Time until user requests began succeeding again. |
 | Application alert clear | 15:21:10 — alert fired | 15:52:10 — alert cleared | **31m** | Time until monitoring cleared the application failure. |
-| NoData resolution | 15:53:10 — NoData began | 17:16:14 — Normal observed | 1h 23m 04s | Elapsed time to resolve a separate monitoring-query issue, including investigation and manual correction. |
-| Query correction taking effect | 17:16:03 — query saved | 17:16:14 — Normal observed | 11s | Time from saving the approved query to seeing Normal. |
 
-**Application recovery was about 30 minutes.** The later NoData period was a monitoring issue after requests had recovered.
-
-The previous “alert to final Normal” figure (15:21:10 → 17:16:14 = 1h 55m 04s) combined both issues. It was elapsed time to the final monitoring state, **not application downtime or time spent editing the query**.
+**Application recovery took 28m 53s (about 29 minutes), from the firing alert to the first successful request.**
 
 These timings describe the successful attempt, excluding earlier failed attempts. They are not an average across incidents.
 
