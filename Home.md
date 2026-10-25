@@ -1,18 +1,16 @@
-# PawLocal engineering wiki
+# PawLocal wiki
 
-The repository is the canonical source for reviewed specifications and operating instructions. This wiki provides planning context and dated records of observed behavior.
+## Test evidence
 
-## Scenario evidence
-
-- [Scenario Evidence](Scenario-Evidence) — reusable index for demonstrations, failure cases, screenshots and verification limits.
-- [Incident-response test: 25 October 2026](Incident-response-test-2026-10-25) — all attempts, final outcome and generated-document catalogue.
-- [Application recovery and final monitoring correction](Incident-response-test-2026-10-25-Recovery) — automatic repair, exact releases, continuing traffic and the separately approved manual query correction.
-- [Failure scenarios and automation fixes](Incident-response-test-2026-10-25-Failures) — generation changes, startup errors, cancellation, NoData and post-merge authorization failures.
+- [Scenario Evidence](Scenario-Evidence) — index of test results.
+- [25 October incident test](Incident-response-test-2026-10-25) — outcome and attempts.
+- [Recovery timeline](Incident-response-test-2026-10-25-Recovery) — alert to successful requests.
+- [Failures and fixes](Incident-response-test-2026-10-25-Failures) — what failed, why, and remaining work.
 
 ## Plans and specifications
 
-- [Monitoring and incident response implementation plan](Monitoring-and-incident-response) — Grafana Cloud Free, direct telemetry, Lambda intake and GitHub Actions remediation. Plan and diagrams published; implementation and live acceptance are tracked separately.
-- [Hosted observability issue #59](https://github.com/alanlima/pawlocal/issues/59)
-- [Incident responder issue #42](https://github.com/alanlima/pawlocal/issues/42)
+- [Monitoring and incident response](Monitoring-and-incident-response)
+- [Hosted observability](Hosted-observability)
+- [Incident responder](Incident-responder)
 
-These plans include historical readiness statements. Use their dated sections and the scenario records to distinguish planned controls, observed deployments and actual acceptance. Live changes remain governed by the repository's applicable authorization rules and documented exceptions.
+Plans describe intended behavior. Test evidence records observed results. The repository owns operating instructions.
