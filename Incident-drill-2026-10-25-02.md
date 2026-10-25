@@ -137,7 +137,9 @@ The graph shows completed fixer and candidate-validation jobs, followed by a run
 
 ### Repair PR and automatic merge
 
-The trusted publication job opened [repair PR #400](https://github.com/alanlima/pawlocal/pull/400) at **19:29:18**. Required external backend/frontend CI, GitGuardian and change authorization succeeded. Trusted automation squash merged it at **19:30:22** as `8895b99a549ee0db134cec69bd681618f8db46d7`; the operator did not perform this repair merge. The responder workflow is now at Verify development recovery.
+The trusted publication job opened [repair PR #400](https://github.com/alanlima/pawlocal/pull/400) at **19:29:18**. Required external backend/frontend CI, GitGuardian and change authorization succeeded. Trusted automation squash merged it at **19:30:22** as `8895b99a549ee0db134cec69bd681618f8db46d7`; the operator did not perform this repair merge. The responder workflow is now at Verify development recovery. [Development release 40180921838](https://github.com/alanlima/pawlocal/actions/runs/40180921838) started at **19:30:25** on the repaired commit. Production traffic still returns HTTP 500 at this stage; no repaired production promotion has occurred yet.
+
+![Repair PR automatically merged by the publisher App](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/19-round2-repair-pr-auto-merged.jpg)
 
 The repair removes the four-line intentional `hiking_area` exception guard. It also **replaces** `backend/tests/test_incident_regression.py` with a hiking-area search/detail regression test, deleting the earlier rating-regression cases from that file. This is a regression-coverage preservation limitation; the patch must not be described as merely adding coverage or preserving all earlier regression tests.
 
@@ -150,6 +152,7 @@ The repair removes the four-line intentional `hiking_area` exception guard. It a
 ## Follow-up
 
 Pending: repaired development/production releases, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
