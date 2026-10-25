@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. A normal release rollback is underway. A fresh alert generation is planned after healthy rollback and completed fault-release verification.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Independent HTTP checks confirm the rollback restored the affected query; the rollback workflow is still completing. A fresh alert generation is planned after healthy rollback and completed fault-release verification.
 
 ## Scenario
 
@@ -16,7 +16,7 @@ The existing DEC-017 / #375 setting is **incident enforcement disabled**. This d
 
 ## Result
 
-**Attempt 1:** failure → real Grafana alert → dispatcher-App on-call invocation → admission failure → escalation. No fixer was admitted and no autonomous remediation occurred. Rollback completion and independent endpoint verification are pending.
+**Attempt 1:** failure → real Grafana alert → dispatcher-App on-call invocation → admission failure → escalation. No fixer was admitted and no autonomous remediation occurred. At 19:05:06, independent checks found the affected query HTTP 200 (total 0), unfiltered discovery HTTP 200 (total 51), and health HTTP 200 on the prior known-good image. A fresh Grafana evaluation was Normal at approximately 19:05:10. The rollback workflow is still completing.
 
 ## Recovery times
 
@@ -26,8 +26,8 @@ All displayed times use Brisbane and are rounded to seconds. Attempts are measur
 |---|---|---|---|---|
 | Alert response | Alert fired 18:57:10 | Workflow started 18:57:52 | 42 s | Dispatcher App invoked the on-call workflow naturally. |
 | Agent response | Alert fired 18:57:10 | Not received | Not applicable | Admission failed before fixer prompt delivery. |
-| Application recovery | Alert fired 18:57:10 | Pending | Pending | Requires a successful affected query after rollback or repair. |
-| Application alert clear | Alert fired 18:57:10 | Pending | Pending | Traffic cessation alone can clear an alert without repairing the endpoint. |
+| Application recovery | Alert fired 18:57:10 | Observed 19:05:06 | 7m 56s | Operator rollback; first independent successful affected query observed after the rollback. |
+| Application alert clear | Alert fired 18:57:10 | Observed approximately 19:05:10 | Approximately 8m | Normal was freshly observed after HTTP recovery; actual transition time was not captured, and traffic had stopped earlier. |
 
 ## Main issues identified
 
@@ -51,7 +51,9 @@ All displayed times use Brisbane and are rounded to seconds. Attempts are measur
 | 18:58:08 | +58 s | Preflight failed; fixer, checks, review, publication, merge and recovery jobs skipped. Incident escalated. |
 | Subsequently | Pending exact time | Fault production release completed successfully. Release success does not establish the filtered query is healthy. |
 | 18:59:00 | +1m 50s | Operator dispatched [rollback 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) to the prior verified release. |
-| 18:59:12 | +2m 02s | Attempt 1 simulated traffic stopped. Rollback still requires independent verification. |
+| 18:59:12 | +2m 02s | Attempt 1 simulated traffic stopped. |
+| 19:05:06 | +7m 56s | Affected query and independent controls HTTP 200 on the prior image. |
+| Approximately 19:05:10 | Approximately +8m | Grafana Normal, last evaluated 17 seconds earlier. Full rollback workflow completion still pending. |
 
 GitHub describes `workflow_dispatch` runs as “Manually triggered”; the recorded actor for the on-call run is `pawlocal-incident-dispatcher[bot]`. The operator did not dispatch that responder run or alter the alert rule/route.
 
@@ -81,6 +83,12 @@ The dispatcher-App actor and escalated outcome are visible. No model admission w
 
 A successful release workflow is distinct from successful recovery of the intentionally failing query.
 
+### Operator rollback observed healthy
+
+![Affected query succeeds after operator rollback](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/10-rollback-trigger-healthy.jpg)
+
+The same filtered query returns a valid empty page after rollback. Independent health identifies the prior known-good image. Normal alert observation accompanies the successful HTTP controls; alert clearance alone is insufficient evidence.
+
 ## Recovery and next attempt
 
 Rollback selects prior verified commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a` and image `ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737` through the existing production workflow. This is operator recovery, not autonomous remediation.
@@ -89,4 +97,5 @@ The authorized next generation will first verify rollback HTTP 200 and a fresh N
 
 ## Follow-up
 
-Pending: rollback verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: full rollback workflow verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
