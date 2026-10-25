@@ -196,6 +196,10 @@ At **19:49:08**, incident #399 recorded official outcome **`RELEASE_COMPLETED_UN
 
 At approximately **19:49:58**, both the actual evaluated rule header and condition were Normal (last evaluation 47 seconds earlier), while continued requests remained HTTP 200. This is an observed Normal state, not the exact alert-transition timestamp. Continuing traffic subsequently completed a 5m 20.95s healthy window.
 
+![Final fresh Normal production alert after traffic stopped](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/25-final-alert-normal.jpg)
+
+At approximately **19:53:25**, the final rule header and live condition were still Normal, with query value 0 and the most recent evaluation 15 seconds earlier. This supplements the Normal-under-traffic observation above.
+
 ## Follow-up
 
 The observed drill is finished and simulated traffic is stopped. Final independent checks at **19:51:58**, after traffic stopped, confirmed health HTTP 200 on repaired image `aee16f…`, affected query HTTP 200 (total 0) and unfiltered discovery HTTP 200 (total 51). Earlier 19:47:45 checks also established dog-park and real detail responses were healthy.
