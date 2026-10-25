@@ -4,7 +4,7 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second promotion of the same fault release is in progress with synthetic traffic stopped until production verification is complete.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. Operator rollback completed successfully and independent HTTP checks confirmed recovery. The second fault promotion completed verification. Fresh bounded traffic started at 19:17:53 and immediately returned HTTP 500; a new alert and natural on-call response are being observed.
 
 ## Scenario
 
@@ -28,6 +28,8 @@ All displayed times use Brisbane and are rounded to seconds. Attempts are measur
 | Agent response | Alert fired 18:57:10 | Not received | Not applicable | Admission failed before fixer prompt delivery. |
 | Application recovery | Alert fired 18:57:10 | Observed 19:05:06 | 7m 56s | Operator rollback; first independent successful affected query observed after the rollback. |
 | Application alert clear | Alert fired 18:57:10 | Observed approximately 19:05:10 | Approximately 8m | Normal was freshly observed after HTTP recovery; actual transition time was not captured, and traffic had stopped earlier. |
+
+Attempt 1 traffic recorded **406 samples: 348 HTTP 200 and 58 HTTP 500**. Recording ran 18:38:01.567–18:59:12.978 Brisbane and stopped early after escalation. The first HTTP 500 was at 18:56:14.661; successful samples before deployment are distinct from rollback recovery.
 
 ## Main issues identified
 
@@ -103,9 +105,28 @@ At approximately 19:08:20, the actual rule header and live condition were both N
 
 This is a fresh planned alert generation following a successful rollback, not a replay of the failed responder run. The controller is unchanged, and attempt 1 remains documented above.
 
+## Attempt 2 — verified release before traffic
+
+Production run [40179394832](https://github.com/alanlima/pawlocal/actions/runs/40179394832) completed successfully at **19:16:58**. Before traffic resumed, the operator checked that the latest explicit verified deployment bound the exact fault commit/image, and health at **19:17:17** reported the fault digest `6cfe52…`. No new on-call workflow had started. A fresh alert evaluation remained Normal immediately before traffic.
+
+![Second fault production release completed before traffic](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/13-round2-production-verified.jpg)
+
+![Normal rule immediately before round 2 traffic](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/14-round2-normal-before-traffic.jpg)
+
+At **19:17:53** (exact UTC 09:17:52.735689), bounded read-only traffic resumed at one request every three seconds, with a 60-minute maximum. The first request returned HTTP 500 immediately. A fresh Firing alert and natural on-call invocation are pending observation; the responder has not been manually dispatched.
+
+| Attempt 2 event | Brisbane time | Evidence |
+|---|---|---|
+| Production workflow completed | 19:16:58 | Successful exact fault release. |
+| Runtime health checked | 19:17:17 | HTTP 200 on the fault image. |
+| Bounded traffic / first HTTP 500 | 19:17:53 | Fresh traffic generation after completed release verification. |
+| Alert Firing | Pending | Awaiting real monitor evaluation. |
+| Fixer prompt / repair | Pending | No autonomous recovery claim yet. |
+
 ## Follow-up
 
-Pending: second fault promotion verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: fresh alert/on-call attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
