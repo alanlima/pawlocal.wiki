@@ -120,17 +120,21 @@ At **19:17:53** (exact UTC 09:17:52.735689), bounded read-only traffic resumed a
 | Production workflow completed | 19:16:58 | Successful exact fault release. |
 | Runtime health checked | 19:17:17 | HTTP 200 on the fault image. |
 | Bounded traffic / first HTTP 500 | 19:17:53 | Fresh traffic generation after completed release verification. |
+| Fresh alert generation starts | 19:19:10 | Recorded `starts_at` in incident #399; distinct from attempt 1. |
 | Natural on-call workflow starts | 19:19:51 | [Run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), new [incident #399](https://github.com/alanlima/pawlocal/issues/399). |
-| Rule header and condition Firing observed | Approximately 19:20:10 | Actual evaluated rule state, captured below. Exact alert-generation onset pending record extraction. |
+| Rule header and condition Firing observed | Approximately 19:20:10 | Actual evaluated rule state, captured below. Alert-generation onset was 19:19:10, per incident #399. |
 | Fixer prompt / repair | Pending | No autonomous recovery claim yet. |
 
 ![Actual evaluated production rule Firing during attempt 2](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/16-round2-rule-header-firing.jpg)
 
-At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). At this update, trusted preflight is running; fixer admission and recovery are not yet established.
+At **19:19:51**, the dispatcher App started fresh [on-call run 40180189022](https://github.com/alanlima/pawlocal/actions/runs/40180189022), creating [incident #399](https://github.com/alanlima/pawlocal/issues/399). Incident #399 records this fresh alert generation starting **19:19:10**: 1m 17s after traffic began, and **41 seconds** before the natural on-call workflow start. Trusted preflight then **passed in 23 seconds**, and the fixer job is running. Waiting for the completed verified deployment avoided the first admission race without changing the controller. Repair, merge and recovery outcomes remain pending.
+
+![Second attempt preflight passes and fixer starts](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/17-round2-preflight-success-fixer-running.jpg)
 
 ## Follow-up
 
-Pending: attempt 2 admission and repair outcome, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+Pending: attempt 2 repair outcome, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
+
 
 
 
