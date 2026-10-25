@@ -4,47 +4,89 @@
 
 **Date:** 25 October 2026 · Brisbane (UTC+10)
 
-**Status:** Planned. No workflow has been started for this record.
+**Status:** In progress. Attempt 1 triggered the real alert and automatic on-call workflow, but admission failed before the fixer ran. A normal release rollback is underway. A fresh alert generation is planned after healthy rollback and completed fault-release verification.
 
 ## Scenario
 
-Pending: failure to trigger, expected recovery and enforcement setting.
+The owner authorized a deliberate application-only fault, normal CI, squash merge without waiting for fault reviewers, production promotion, continuous read-only traffic and live evidence recording. Tracking: [issue #396](https://github.com/alanlima/pawlocal/issues/396).
+
+[Fault PR #397](https://github.com/alanlima/pawlocal/pull/397) adds a four-line guard that raises `RuntimeError` for `GET /api/v1/places?category=hiking_area`. The filtered query fails with HTTP 500 while health, unfiltered discovery and dog-park discovery remain available. No tests were suppressed or changed. The owner's fault-review waiver is not an independent approving review.
+
+The existing DEC-017 / #375 setting is **incident enforcement disabled**. This drill preserves it. Skipped policy checks are not passes, and even a practical repair would not prove disabled quotas, review or stable-recovery policies were enforced.
 
 ## Result
 
-Pending: what recovered, any manual intervention and formal verification outcome.
+**Attempt 1:** failure → real Grafana alert → dispatcher-App on-call invocation → admission failure → escalation. No fixer was admitted and no autonomous remediation occurred. Rollback completion and independent endpoint verification are pending.
 
 ## Recovery times
 
-| Measure | Start | End | Duration | Meaning |
-|---|---|---|---|---|
-| Agent response | Alert fired: pending | Prompt received: pending | Pending | Time until the fixer received the incident. |
-| Application recovery | Alert fired: pending | First HTTP 200: pending | Pending | Time until user requests began succeeding again. |
-| Application alert clear | Alert fired: pending | Alert cleared: pending | Pending | Time until monitoring cleared the application failure. |
+All displayed times use Brisbane and are rounded to seconds. Attempts are measured separately.
 
-Use Brisbane times, rounded to seconds. Measure each attempt separately; identify the successful attempt. Keep monitoring issues in the callouts below.
+| Attempt 1 measure | Start | End | Duration | Meaning |
+|---|---|---|---|---|
+| Alert response | Alert fired 18:57:10 | Workflow started 18:57:52 | 42 s | Dispatcher App invoked the on-call workflow naturally. |
+| Agent response | Alert fired 18:57:10 | Not received | Not applicable | Admission failed before fixer prompt delivery. |
+| Application recovery | Alert fired 18:57:10 | Pending | Pending | Requires a successful affected query after rollback or repair. |
+| Application alert clear | Alert fired 18:57:10 | Pending | Pending | Traffic cessation alone can clear an alert without repairing the endpoint. |
 
 ## Main issues identified
 
-Pending: problem, impact, correction and anything still open.
+1. **Release-record race:** on-call preflight selected an automatic GitHub Environment deployment record with an empty payload while the production release was still verifying. It failed with `explicit deployed commit missing` at 18:58:08. The completed verified release record appeared later.
+2. **Release smoke coverage:** the normal smoke checks an unfiltered single-result page, so it passed despite the deliberate filtered-query failure. The intended responder repair should add regression coverage for the affected filter.
+3. **Verification limits:** enforcement remains disabled. Formal policy and stable-recovery verification must be reported separately from observed HTTP recovery.
 
 ## Timeline
 
-| Time | Since alert | Event |
+| Brisbane time | Since attempt 1 alert | Event |
 |---|---|---|
-| Pending | 0m | Alert started firing. |
-| Pending | Pending | Fixer received the prompt. |
-| Pending | Pending | Independent review passed. |
-| Pending | Pending | PR merged after CI. |
-| Pending | Pending | Development release completed. |
-| Pending | Pending | First successful user request. |
-| Pending | Pending | Application alert cleared. |
-| Pending | Pending | Production release completed. |
+| 18:34 | Before alert | Production/development baseline health and discovery returned HTTP 200; production alert Normal. |
+| 18:38:01 | Before alert | Bounded traffic began at one read-only request every 3 seconds. |
+| 18:39:45 | Before alert | PR #397 passed required CI and squash merged to `fb9cbdf16c605e605c720587b7b55827c3ea6cbc`. |
+| Before 18:49:51 | Before alert | [Development release 40177507170](https://github.com/alanlima/pawlocal/actions/runs/40177507170) completed successfully with the exact fault image. |
+| 18:49:51 | Before alert | [Production release 40178176669](https://github.com/alanlima/pawlocal/actions/runs/40178176669) dispatched using the development-verified commit/image. |
+| 18:56:15 | −55 s | First affected-query HTTP 500 (exact UTC timestamp 08:56:14.660). |
+| 18:56:58 | −12 s | Controls: health HTTP 200 on the fault image; unfiltered discovery HTTP 200, total 51; dog-park discovery HTTP 200, total 17. |
+| 18:57:10 | 0 s | Real production alert generation began. |
+| 18:57:52 | +42 s | Dispatcher App started [on-call run 40178701920](https://github.com/alanlima/pawlocal/actions/runs/40178701920), creating [incident #398](https://github.com/alanlima/pawlocal/issues/398). |
+| 18:58:08 | +58 s | Preflight failed; fixer, checks, review, publication, merge and recovery jobs skipped. Incident escalated. |
+| Subsequently | Pending exact time | Fault production release completed successfully. Release success does not establish the filtered query is healthy. |
+| 18:59:00 | +1m 50s | Operator dispatched [rollback 40178772174](https://github.com/alanlima/pawlocal/actions/runs/40178772174) to the prior verified release. |
+| 18:59:12 | +2m 02s | Attempt 1 simulated traffic stopped. Rollback still requires independent verification. |
+
+GitHub describes `workflow_dispatch` runs as “Manually triggered”; the recorded actor for the on-call run is `pawlocal-incident-dispatcher[bot]`. The operator did not dispatch that responder run or alter the alert rule/route.
 
 ## Evidence
 
-Pending: workflow attempts, PR, CI and deployment links. Embed original safe screenshots with a short caption. Record traffic results and manual interventions; label retries and cancellations.
+### Approved fault and deployment
+
+![Fault PR merged after required CI](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/04-fault-pr-merged.jpg)
+
+PR #397 shows the explicit intentional-fault scope, owner waiver and merge.
+
+![Development release succeeded](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/05-fault-development-success.jpg)
+
+Development verified commit `fb9cbdf16c605e605c720587b7b55827c3ea6cbc` with immutable backend image `ghcr.io/alanlima/pawlocal-api@sha256:6cfe52fefd7542c80b46e9f8ec5852dc55c3798a564356162c6b7336544943f4`.
+
+### Affected request and real on-call response
+
+![Affected production query returned an application error](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/06-production-trigger-500.jpg)
+
+The browser shows the generic public error response; the traffic recorder independently recorded HTTP 500.
+
+![Natural on-call attempt failed before fixer admission](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/08-oncall-preflight-failed.jpg)
+
+The dispatcher-App actor and escalated outcome are visible. No model admission was recorded.
+
+![Fault production workflow eventually succeeded](https://raw.githubusercontent.com/wiki/alanlima/pawlocal/images/incident-drill-2026-10-25-02/09-fault-production-release-success.jpg)
+
+A successful release workflow is distinct from successful recovery of the intentionally failing query.
+
+## Recovery and next attempt
+
+Rollback selects prior verified commit `6d2406484f3d8bb1b84bdec32934ebb76dc4a33a` and image `ghcr.io/alanlima/pawlocal-api@sha256:9ae308bb053cad639ef9333e6491dbf04b310a335e738f6f50317abd0854c737` through the existing production workflow. This is operator recovery, not autonomous remediation.
+
+The authorized next generation will first verify rollback HTTP 200 and a fresh Normal alert. It will then promote the same approved fault release with traffic stopped, wait for completed production verification and the exact verified deployment payload, and only then resume bounded traffic. The failed responder run will not be replayed, and the controller will not be changed as part of this drill. Attempt 1 remains documented above.
 
 ## Follow-up
 
-Pending: what passed, what failed and remaining work.
+Pending: rollback verification, fresh alert attempt, any repair PR/CI/merge/release, independent affected-query recovery and final alert state. This page is maintained as material events occur; pending cells must not be read as successful outcomes.
