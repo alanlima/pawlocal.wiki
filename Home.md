@@ -8,6 +8,7 @@
 
 ## Plans and specifications
 
+- [AWS teardown and Azure rebuild — draft for review](AWS-teardown-and-Azure-rebuild)
 - [Monitoring and incident response](Monitoring-and-incident-response)
 - [Hosted observability](Hosted-observability)
 - [Incident responder](Incident-responder)
